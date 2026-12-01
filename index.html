@@ -330,9 +330,10 @@ th{background:var(--steel);color:#f3f1ec;font-family:Rubik,Heebo,Arial;font-weig
 <div class="modal" id="mShare"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="shT">
   <h2 id="shT">שיתוף</h2>
   <label>קישור לאפליקציה</label>
-  <p class="hint">מי שמקבל את הקישור נכנס עם המייל שלו. מה מותר לו — נקבע במסך "משתמשים והרשאות".</p>
+  <p class="hint">מי שמקבל את הקישור יכול להשתמש באפליקציה ולפתוח פרויקטים משלו. את הפרויקטים שלך הוא יראה רק אם תוסיף אותו במסך "משתמשים והרשאות".</p>
   <div class="acts"><button class="btn pri" id="shApp">שיתוף הקישור</button><button class="btn" id="shCopy">העתקת קישור</button></div>
   <label>סיכום סטטוס של הפרויקט הנוכחי</label>
+  <div class="acts" id="shInvWrap"><button class="btn" id="shInv">הוספת משתמש לפרויקט הנוכחי</button></div>
   <div class="acts"><button class="btn pri" id="shSum">שיתוף הסיכום</button><a class="btn" id="shWa" target="_blank" rel="noopener">שליחה בוואטסאפ</a></div>
   <div class="acts"><button class="btn" data-close>סגירה</button></div>
 </div></div>
@@ -345,12 +346,12 @@ const ST=['לא התחיל','בביצוע','הושלם','לא רלוונטי'];
 const TPL_TRADES=['אלומיניום','ארונות חדרי רחצה','מטבחים ושיש','סניטרי','מיזוג','צבע יד שנייה','צבע יד שלישית',"תיקוני ריג'קטים"];
 const TPL_LAYOUT='קומה 7: 20*2, 21\nקומה 6: 19*2, 18\nקומה 5: 15, 16, 17\nקומה 4: 12, 13, 14\nקומה 3: 9, 10, 11\nקומה 2: 6, 7, 8\nקומה 1: 3, 4, 5\nקרקע: 1*2, 2\nמרתף -1: -\nמרתף -2: -';
 const LS='bstat-v1', LSC='bstat-cur';
-let db=null, local=true, draft=[], me=null, myMember=null, members=[], settings={openView:true}, authReady=false, demoAs='', noAccess=false, loginMsg='', linkPending=false, FB=null, projects=[], cells={}, cur=null, view='all', tsel=null, brush=2, undo=[], loaded=false, ro=false, msg='', timer=null;
+let db=null, local=true, cellSub=null, cellPid=null, draft=[], me=null, myMember=null, members=[], settings={openView:true}, authReady=false, demoAs='', noAccess=false, loginMsg='', linkPending=false, FB=null, projects=[], cells={}, cur=null, view='all', tsel=null, brush=2, undo=[], loaded=false, ro=false, msg='', timer=null;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const seg=s=>String(s).replace(/[^A-Za-z0-9_\-]/g,c=>'+'+c.charCodeAt(0).toString(16));
 const cid=(pid,tid,a)=>`${pid}~${tid}~${seg(a)}`;
-const P=()=>projects.find(p=>p.id===cur);
+const P=()=>visProjects().find(p=>p.id===cur);
 const cell=(pid,tid,a)=>cells[cid(pid,tid,a)]||{s:0,note:''};
 const apts=p=>p.floors.flatMap(f=>f.apts.map(a=>({n:a.n,fl:f.label})));
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)}
@@ -370,44 +371,49 @@ const layoutText=p=>p.floors.map(f=>f.label+': '+(f.apts.length?f.apts.map(a=>a.
 /* ---------- backend ---------- */
 const CFG=window.APP_CONFIG||{};
 const DEMO=!(CFG.firebase&&CFG.firebase.apiKey);
-const ADMINS=(CFG.admins||[]).map(e=>String(e).trim().toLowerCase()).filter(Boolean);
-const LSD='bstat-demo-v1';
-function saveLocal(){if(DEMO)lsSet(LSD,JSON.stringify({projects,cells,members,settings}))}
-function loadLocal(){try{let d=JSON.parse(lsGet(LSD)||'null');if(!d){const old=JSON.parse(lsGet(LS)||'null');if(old)d={projects:old.projects,cells:old.cells}}if(d){projects=d.projects||[];cells=d.cells||{};members=d.members||[];settings=d.settings||{openView:true}}}catch(e){}}
+const LEGACY=(CFG.admins||[]).map(e=>String(e).trim().toLowerCase()).filter(Boolean);
+const LSD='bstat-demo-v2';
+const ME=()=>DEMO?'demo@local':(me&&me.email)||'';
+const newRoles=()=>({[ME()]:{role:'admin',name:(me&&me.name)||'',trades:[]}});
+function withOwner(p,em){return{...p,owner:p.owner||em,roles:p.roles||{[em]:{role:'admin',name:'',trades:[]}}}}
+function saveLocal(){if(DEMO)lsSet(LSD,JSON.stringify({projects,cells}))}
+function loadLocal(){try{let d=JSON.parse(lsGet(LSD)||'null');if(!d){const old=JSON.parse(lsGet('bstat-demo-v1')||lsGet(LS)||'null');if(old)d={projects:(old.projects||[]).map(p=>withOwner(p,'demo@local')),cells:old.cells||{}}}if(d){projects=d.projects||[];cells=d.cells||{}}}catch(e){}}
 function fail(e){console.warn(e);toast(e&&e.code==='permission-denied'?'אין לך הרשאה לפעולה הזו':'השמירה נכשלה — בדוק חיבור ונסה שוב')}
 const tmapOf=p=>Object.fromEntries(p.trades.map(t=>[t.id,t.name]));
+function projDoc(p){const{id,...r}=p;r.tmap=tmapOf(p);r.roles=r.roles||{};r.memberEmails=Object.keys(r.roles);return r}
+function upsert(p){const i=projects.findIndex(x=>x.id===p.id);if(i<0)projects.push(p);else projects[i]=p}
+const cellRef=(pid,id)=>FB.fs.doc(FB.db,'projects',pid,'cells',id);
+async function batched(items,fn){const{fs,db}=FB;for(let i=0;i<items.length;i+=400){const b=fs.writeBatch(db);items.slice(i,i+400).forEach(x=>fn(b,x));await b.commit()}}
 const W={
-  project(p){const i=projects.findIndex(x=>x.id===p.id);if(i<0)projects.push(p);else projects[i]=p;
-    if(DEMO)return saveLocal();const{id,...r}=p;r.tmap=tmapOf(p);return FB.fs.setDoc(FB.fs.doc(FB.db,'projects',id),r).catch(fail)},
-  cell(id,d){cells[id]=d;if(DEMO)return saveLocal();return FB.fs.setDoc(FB.fs.doc(FB.db,'cells',id),d).catch(fail)},
+  project(p){upsert(p);if(DEMO)return saveLocal();return FB.fs.setDoc(FB.fs.doc(FB.db,'projects',p.id),projDoc(p)).catch(fail)},
+  cell(id,d){cells[id]=d;if(DEMO)return saveLocal();return FB.fs.setDoc(cellRef(d.pid,id),d).catch(fail)},
   async delProject(id){
     const ks=Object.keys(cells).filter(k=>cells[k].pid===id);ks.forEach(k=>delete cells[k]);projects=projects.filter(x=>x.id!==id);
     if(DEMO)return saveLocal();
-    const{fs,db}=FB;try{for(let i=0;i<ks.length;i+=400){const b=fs.writeBatch(db);ks.slice(i,i+400).forEach(k=>b.delete(fs.doc(db,'cells',k)));await b.commit()}await fs.deleteDoc(fs.doc(db,'projects',id))}catch(e){fail(e)}
+    try{const all=(await FB.fs.getDocs(FB.fs.collection(FB.db,'projects',id,'cells'))).docs.map(d=>d.id);
+      await batched(all,(b,k)=>b.delete(cellRef(id,k)));await FB.fs.deleteDoc(FB.fs.doc(FB.db,'projects',id))}catch(e){fail(e)}
   },
   async bulk(ps,cs){
-    for(const p of ps){const i=projects.findIndex(x=>x.id===p.id);if(i<0)projects.push(p);else projects[i]=p}Object.assign(cells,cs);
+    ps.forEach(upsert);Object.assign(cells,cs);
     if(DEMO)return saveLocal();
-    const{fs,db}=FB;const ops=[...ps.map(p=>{const{id,...r}=p;r.tmap=tmapOf(p);return['projects',id,r]}),...Object.entries(cs).map(([k,v])=>['cells',k,{...v,by:me.email}])];
-    try{for(let i=0;i<ops.length;i+=400){const b=fs.writeBatch(db);ops.slice(i,i+400).forEach(([c,id,d])=>b.set(fs.doc(db,c,id),d));await b.commit()}}catch(e){fail(e)}
-  },
-  member(m){const i=members.findIndex(x=>x.id===m.id);if(i<0)members.push(m);else members[i]=m;
-    if(DEMO)return saveLocal();const{id,...r}=m;return FB.fs.setDoc(FB.fs.doc(FB.db,'members',id),r).catch(fail)},
-  delMember(id){members=members.filter(x=>x.id!==id);if(DEMO)return saveLocal();return FB.fs.deleteDoc(FB.fs.doc(FB.db,'members',id)).catch(fail)},
-  settings(x){settings={...settings,...x};if(DEMO)return saveLocal();return FB.fs.setDoc(FB.fs.doc(FB.db,'settings','app'),settings).catch(fail)}
+    try{await batched(ps,(b,p)=>b.set(FB.fs.doc(FB.db,'projects',p.id),projDoc(p)));
+      await batched(Object.entries(cs),(b,[k,v])=>b.set(cellRef(v.pid,k),{...v,by:me.email}))}catch(e){fail(e)}
+  }
 };
 
 /* ---------- permissions ---------- */
-function curEmail(){return DEMO&&demoAs?demoAs:me&&me.email}
-function curMem(){return DEMO&&demoAs?members.find(m=>m.id===demoAs)||null:(DEMO?null:myMember)}
-function isAdmin(){if(!me)return false;if(DEMO&&!demoAs)return true;const m=curMem();return(!demoAs&&ADMINS.includes(me.email))||!!(m&&m.role==='admin')}
-function canView(){if(!me)return false;return isAdmin()||!!curMem()||settings.openView!==false}
+function curEmail(){return DEMO&&demoAs?demoAs:ME()}
+function roleOf(p){if(!p)return null;return(p.roles||{})[curEmail()]||null}
+function isPAdmin(p){const r=roleOf(p);return!!r&&r.role==='admin'}
+function isAdmin(){return isPAdmin(P())}
+const isOwner=p=>!!p&&p.owner===curEmail();
+function visProjects(){return projects.filter(p=>roleOf(p))}
 function tName(pid,tid){const p=projects.find(x=>x.id===pid);const t=p&&p.trades.find(x=>x.id===tid);return t?t.name:''}
-function canEdit(pid,tid){if(isAdmin())return true;const m=curMem();if(!m||m.role!=='editor')return false;
-  return(!(m.projects||[]).length||m.projects.includes(pid))&&(!(m.trades||[]).length||m.trades.includes(tName(pid,tid)))}
+function canEdit(pid,tid){const r=roleOf(projects.find(x=>x.id===pid));if(!r)return false;if(r.role==='admin')return true;if(r.role!=='editor')return false;return!(r.trades||[]).length||r.trades.includes(tName(pid,tid))}
 const canEditAny=p=>!!p&&p.trades.some(t=>canEdit(p.id,t.id));
-function roleLabel(){return isAdmin()?'מנהל':curMem()&&curMem().role==='editor'?'עורך':'צפייה'}
-function saveProject(p){if(!isAdmin()){toast('רק מנהל יכול לערוך פרויקט');return}W.project(p)}
+function roleLabel(){const p=P();const r=roleOf(p);if(!r)return'';return isOwner(p)?'בעלים':r.role==='admin'?'מנהל':r.role==='editor'?'עורך':'צפייה'}
+function saveProject(p){const old=projects.find(x=>x.id===p.id);if(old&&!isPAdmin(old)){toast('רק מנהל הפרויקט יכול לערוך אותו');return}W.project(p)}
+function updRoles(fn){const p=P();if(!p||!isPAdmin(p))return;const roles=JSON.parse(JSON.stringify(p.roles||{}));fn(roles);if(!roles[p.owner])return;W.project({...p,roles});render()}
 
 /* ---------- cell edits ---------- */
 function setCell(tid,a,patch,noUndo){
@@ -505,35 +511,35 @@ function vSum(p){
   <div class="acts"><button class="btn pri" id="bCopy">העתקת ההודעה</button><a class="btn" href="https://wa.me/?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">פתיחה בוואטסאפ</a><button class="btn" id="bTsv">העתקת טבלה לאקסל</button><button class="btn" id="bCsv">הורדה לאקסל</button><button class="btn" id="bPrint">הדפסה</button></div>`;
 }
 function render(){
-  const p=P();const signed=!!me;const view_ok=signed&&canView()&&!noAccess;const adm=isAdmin();
+  if(!DEMO&&FB&&me)subCells();
+  const p=P();const signed=!!me;const adm=isAdmin();const vp=visProjects();
   $('demoBar').hidden=!DEMO;
-  if(DEMO)$('demoBar').innerHTML=`מצב הדגמה — הנתונים נשמרים במכשיר זה בלבד. לחיבור משתמשים יש למלא את config.js (ראו README). `+(members.length?`<label style="display:inline-flex;gap:6px;align-items:center">צפייה כמשתמש: <select id="demoAs" style="min-height:32px;padding:2px 6px;font-size:14px"><option value="">מנהל (אני)</option>${members.map(m=>`<option value="${esc(m.id)}"${m.id===demoAs?' selected':''}>${esc(m.name||m.id)}</option>`).join('')}</select></label>`:'');
-  $('who').innerHTML=signed?`<b>${esc(DEMO?(demoAs||'הדגמה'):me.email)}</b><span class="role">${roleLabel()}</span>${DEMO?'':'<button id="bOut">יציאה</button>'}`:'';
+  if(DEMO){const others=p?Object.keys(p.roles||{}).filter(e=>e!=='demo@local'):[];$('demoBar').innerHTML=`מצב הדגמה — הנתונים נשמרים במכשיר זה בלבד. `+(others.length||demoAs?`<label style="display:inline-flex;gap:6px;align-items:center">צפייה כמשתמש: <select id="demoAs" style="min-height:32px;padding:2px 6px;font-size:14px"><option value="">אני (בעלים)</option>${others.map(e=>`<option value="${esc(e)}"${e===demoAs?' selected':''}>${esc((p.roles[e].name||'')+' '+e)}</option>`).join('')}</select></label>`:'')}
+  $('who').innerHTML=signed?`<b>${esc(DEMO?(demoAs||'הדגמה'):me.email)}</b>${roleLabel()?`<span class="role">${roleLabel()}</span>`:''}${DEMO?'':'<button id="bOut">יציאה</button>'}`:'';
   const show=(id,on)=>{$(id).style.display=on?'':'none'};
-  show('psel',view_ok&&projects.length>1);show('bEdit',view_ok&&adm&&!!p);show('bNew',view_ok&&adm);show('bData',view_ok);show('bShare',view_ok);
-  $('tabs').style.display=view_ok?'':'none';$('tUsers').hidden=!adm;
+  show('psel',signed&&vp.length>1);show('bEdit',signed&&adm&&!!p);show('bNew',signed&&!(DEMO&&demoAs));show('bData',signed);show('bShare',signed);
+  $('tabs').style.display=signed&&p?'':'none';$('tUsers').hidden=!adm;
   if(view==='users'&&!adm)view='all';
-  $('psel').innerHTML=projects.map(x=>`<option value="${esc(x.id)}"${x.id===cur?' selected':''}>${esc(x.name)}</option>`).join('');
-  $('hname').textContent=p&&view_ok?p.name:'סטטוס דירות לפי מקצוע';
-  $('sub').textContent=!authReady?'טוען…':!view_ok?'':!loaded?'טוען נתונים…':p?`${apts(p).length} דירות · ${p.trades.length} מקצועות`:'';
+  $('psel').innerHTML=vp.map(x=>`<option value="${esc(x.id)}"${x.id===cur?' selected':''}>${esc(x.name)}</option>`).join('');
+  $('hname').textContent=p?p.name:'סטטוס דירות לפי מקצוע';
+  $('sub').textContent=!authReady?'טוען…':!signed?'':!loaded?'טוען נתונים…':p?`${apts(p).length} דירות · ${p.trades.length} מקצועות`:'';
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
   let h=msg?`<div class="note">${esc(msg)}</div>`:'';
   if(!authReady)h+=`<p class="pct">טוען…</p>`;
   else if(!signed)h+=vLogin();
-  else if(!view_ok)h+=`<div class="login"><h2>אין עדיין הרשאה</h2><p>נכנסת בתור <b dir="ltr">${esc(me.email)}</b>. כדי לקבל גישה, שלח את כתובת המייל הזו למנהל המערכת — הוא יוסיף אותך ויקבע מה מותר לך.</p><button class="btn" id="bOut2">יציאה והתחברות עם חשבון אחר</button></div>`;
-  else if(view==='users')h+=vUsers();
   else if(!loaded)h+=`<p class="pct">טוען נתונים…</p>`;
-  else if(!p)h+=`<div class="empty"><h2>אין עדיין פרויקט</h2>${adm?'<p>יוצרים בניין, מגדירים קומות ודירות ומקצועות — ומסמנים סטטוס בלחיצה.</p><button class="btn pri" id="bFirst">יצירת פרויקט</button>':'<p>המנהל עדיין לא הגדיר פרויקטים.</p>'}</div>`;
+  else if(!p)h+=`<div class="login"><span class="tag">סטטוס גמרים</span><h2>${vp.length?'בחר פרויקט':'אין לך עדיין פרויקטים'}</h2><p>אפשר לפתוח פרויקט חדש משלך — אתה תהיה הבעלים ותחליט מי רואה אותו.</p>${DEMO&&demoAs?'':'<button class="btn pri" id="bFirst">יצירת פרויקט חדש</button>'}<p class="pct" style="margin-top:14px">כדי לצפות בפרויקט של מישהו אחר, בקש ממנו להוסיף אותך לפי המייל: <b dir="ltr">${esc(curEmail())}</b></p></div>`;
+  else if(view==='users')h+=vUsers();
   else h+=view==='all'?vAll(p):view==='trade'?vTrade(p):view==='table'?vTable(p):view==='rep'?vRep(p):vSum(p);
   $('main').innerHTML=h;
-  if(view==='rep'&&view_ok)fitPrev();
-  const edAny=view_ok&&canEditAny(p)&&view!=='users'&&view!=='rep';
-  $('brush').style.display=view_ok&&p&&view!=='users'&&view!=='rep'?'':'none';
+  if(view==='rep'&&p)fitPrev();
+  const edAny=canEditAny(p)&&view!=='users'&&view!=='rep';
+  $('brush').style.display=signed&&p&&view!=='users'&&view!=='rep'?'':'none';
   $('brush').innerHTML=!edAny?`<span class="lbl">צפייה בלבד — לחיצה על דירה מציגה פרטים</span>`:`<span class="lbl">כלי סימון:</span>`+ST.map((n,i)=>`<button data-b="${i}" class="${brush===i?'on':''}"><span class="sw s${i}"></span>${n}</button>`).join('')+`<button data-b="n" class="${brush==='n'?'on':''}">הערה / פרטים</button><button data-undo>ביטול פעולה</button>`;
 }
 function vLogin(){
   if(linkPending)return`<div class="login"><h2>השלמת כניסה</h2><p>הקלד את כתובת המייל שאליה נשלח קישור הכניסה.</p><input id="lEm2" type="email" dir="ltr" placeholder="name@example.com" autocomplete="email"><button class="btn pri" id="bLink2">כניסה</button>${loginMsg?`<p class="hint">${esc(loginMsg)}</p>`:''}</div>`;
-  return`<div class="login"><span class="tag">סטטוס גמרים</span><h2>כניסה למערכת</h2><p class="pct">הגישה וההרשאות נקבעות על ידי המנהל.</p>
+  return`<div class="login"><span class="tag">סטטוס גמרים</span><h2>כניסה למערכת</h2><p class="pct">כל אחד יכול להיכנס ולפתוח פרויקטים משלו. פרויקט קיים נראה רק למי שהוזמן אליו.</p>
   <button class="btn pri gbtn" id="bGoogle"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="#111" d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z"/><path fill="#111" opacity=".75" d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z"/><path fill="#111" opacity=".55" d="M6.4 14c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V7.4H3.1a10 10 0 0 0 0 9.2L6.4 14z"/><path fill="#111" opacity=".9" d="M12 5.9c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.4L6.4 10c.8-2.3 3-4.1 5.6-4.1z"/></svg>כניסה עם חשבון Google</button>
   <div class="or">או קישור כניסה למייל</div>
   <input id="lEm" type="email" dir="ltr" placeholder="name@example.com" autocomplete="email" value="${esc(lsGet('bstat-em')||'')}">
@@ -541,16 +547,13 @@ function vLogin(){
   ${loginMsg?`<p class="hint" style="margin-top:10px">${esc(loginMsg)}</p>`:''}</div>`;
 }
 function vUsers(){
-  const tnames=[...new Set(projects.flatMap(p=>p.trades.map(t=>t.name)))];
+  const p=P();if(!p)return'';const roles=p.roles||{};const tn=p.trades.map(t=>t.name);
   const roleSel=(v,attr)=>`<select ${attr}><option value="viewer"${v==='viewer'?' selected':''}>צפייה בלבד</option><option value="editor"${v==='editor'?' selected':''}>עורך</option><option value="admin"${v==='admin'?' selected':''}>מנהל</option></select>`;
-  const list=[...members].sort((a,b)=>(a.role>b.role?1:-1)||(a.id>b.id?1:-1));
-  return`<div class="rolehelp"><p><b>מנהל</b> — רואה ועורך הכול, מגדיר פרויקטים ומשתמשים.</p><p><b>עורך</b> — מסמן סטטוס והערות. אפשר להגביל לפרויקטים מסוימים ולמקצועות מסוימים (למשל קבלן האלומיניום רק באלומיניום). בלי סימון = הכול.</p><p><b>צפייה בלבד</b> — רואה הכול, מפיק דוחות, לא משנה.</p></div>
-  <label class="switch"><input type="checkbox" id="sOpen"${settings.openView!==false?' checked':''}> כל מי שנכנס עם חשבון יכול לצפות, גם אם לא נוסף לרשימה</label>
+  const list=Object.entries(roles).sort(([a],[b])=>(a===p.owner?-1:b===p.owner?1:a.localeCompare(b)));
+  return`<div class="rolehelp"><p>ההרשאות כאן חלות על הפרויקט <b>${esc(p.name)}</b> בלבד. <b>רק מי שברשימה רואה את הפרויקט</b> — גם אם הקישור הגיע אליו.</p><p><b>מנהל</b> — עורך הכול, משנה את מבנה הבניין ומוסיף משתמשים.</p><p><b>עורך</b> — מסמן סטטוס והערות. אפשר להגביל למקצועות מסוימים (למשל קבלן האלומיניום רק באלומיניום). בלי סימון = כל המקצועות.</p><p><b>צפייה בלבד</b> — רואה ומפיק דוחות, בלי לשנות.</p></div>
   <div class="addu"><label>מייל<input id="uEm" type="email" dir="ltr" placeholder="name@example.com"></label><label>שם / תפקיד<input id="uNm" placeholder="למשל: מיכאל, מנהל עבודה"></label><label>הרשאה${roleSel('editor','id="uRole"')}</label><button class="btn pri" id="uAdd">הוספה</button></div>
-  ${ADMINS.length?`<p class="pct">מנהלים ראשיים (מוגדרים בקובץ config.js): <span dir="ltr">${ADMINS.map(esc).join(', ')}</span></p>`:''}
-  <div class="ulist">${list.length?list.map(m=>`<div class="ucard"><div class="uhead"><div><b dir="ltr">${esc(m.id)}</b><div class="mut">${esc(m.name||'')}</div></div><div style="display:flex;gap:6px;align-items:center">${roleSel(m.role,`data-urole="${esc(m.id)}"`)}<button class="btn sm" data-udel="${esc(m.id)}">הסרה</button></div></div>
-   ${m.role==='editor'?`<div><div class="ulab">פרויקטים שמותר לעדכן (ריק = כולם)</div><div class="picks">${projects.map(p=>`<label><input type="checkbox" data-up="${esc(m.id)}" value="${esc(p.id)}"${(m.projects||[]).includes(p.id)?' checked':''}>${esc(p.name)}</label>`).join('')||'<span class="pct">אין פרויקטים</span>'}</div></div>
-   <div><div class="ulab">מקצועות שמותר לעדכן (ריק = כולם)</div><div class="picks">${tnames.map(n=>`<label><input type="checkbox" data-ut="${esc(m.id)}" value="${esc(n)}"${(m.trades||[]).includes(n)?' checked':''}>${esc(n)}</label>`).join('')}</div></div>`:''}</div>`).join(''):'<p class="pct">עדיין לא נוספו משתמשים.</p>'}</div>`;
+  <div class="ulist">${list.map(([em,r])=>{const own=em===p.owner;return`<div class="ucard"><div class="uhead"><div><b dir="ltr">${esc(em)}</b><div class="mut">${esc(r.name||'')}</div></div>${own?'<span class="role" style="background:var(--steel);color:var(--hz);padding:4px 10px;border-radius:4px;font-weight:700">בעלים</span>':`<div style="display:flex;gap:6px;align-items:center">${roleSel(r.role,`data-urole="${esc(em)}"`)}<button class="btn sm" data-udel="${esc(em)}">הסרה</button></div>`}</div>
+   ${r.role==='editor'?`<div><div class="ulab">מקצועות שמותר לעדכן (ריק = כולם)</div><div class="picks">${tn.map(n=>`<label><input type="checkbox" data-ut="${esc(em)}" value="${esc(n)}"${(r.trades||[]).includes(n)?' checked':''}>${esc(n)}</label>`).join('')}</div></div>`:''}</div>`}).join('')}</div>`;
 }
 
 /* ---------- dialogs ---------- */
@@ -569,7 +572,7 @@ function openProj(p){
   $('pName').value=p?p.name:'';
   $('pTrades').value=(p?p.trades.map(t=>t.name):TPL_TRADES).join('\n');
   draft=JSON.parse(JSON.stringify(p?p.floors:parseLayout(TPL_LAYOUT)));drawRows();
-  $('pDel').style.display=p?'':'none';$('pDel').textContent='מחיקת פרויקט';$('pDel').dataset.arm='';
+  $('pDel').style.display=p&&isOwner(p)?'':'none';$('pDel').textContent='מחיקת פרויקט';$('pDel').dataset.arm='';
   $('mProj').dataset.id=p?p.id:'';$('mProj').classList.add('on');$('pName').focus();
 }
 function saveProj(){
@@ -579,7 +582,7 @@ function saveProj(){
   const names=$('pTrades').value.split('\n').map(s=>s.trim()).filter(Boolean);if(!names.length){toast('לא הוגדרו מקצועות');return}
   const id=$('mProj').dataset.id;const old=projects.find(x=>x.id===id);
   const trades=names.map((n,i)=>{const o=old&&old.trades.find(t=>t.name===n);return o||{id:'t'+Date.now().toString(36)+i,name:n}});
-  const p={id:id||'p'+Date.now().toString(36),name,floors,trades,created:old?old.created:Date.now()};
+  const p={id:id||'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,floors,trades,created:old?old.created:Date.now(),owner:old?old.owner:ME(),roles:old?old.roles:newRoles()};
   saveProject(p);cur=p.id;lsSet(LSC,cur);$('mProj').classList.remove('on');render();toast('נשמר');
 }
 const aptsTxt=f=>f.apts.map(a=>a.n+(a.w>1?'*'+a.w:'')).join(', ');
@@ -612,21 +615,20 @@ function download(name,text,type){
 }
 const stamp=()=>new Date().toISOString().slice(0,10);
 function exportData(one){
-  const p=P();const ps=one&&p?[p]:projects;const ids=new Set(ps.map(x=>x.id));
+  if(!DEMO)one=true;const p=P();const ps=one&&p?[p]:visProjects();const ids=new Set(ps.map(x=>x.id));
   const cs={};for(const k in cells)if(ids.has(cells[k].pid))cs[k]=cells[k];
   download(`סטטוס-דירות-${one&&p?p.name:'גיבוי'}-${stamp()}.json`,JSON.stringify({app:'bstat',v:1,at:Date.now(),projects:ps,cells:cs}),'application/json');
   lsSet('bstat-bk',String(Date.now()));drawLast();
 }
 function drawLast(){const t=+lsGet('bstat-bk');$('dLast').textContent=t?'גיבוי אחרון הורד: '+new Date(t).toLocaleString('he-IL'):'עדיין לא הורד גיבוי מהמכשיר הזה.'}
 function importData(file){
-  if(!isAdmin()){toast('ייבוא זמין למנהל בלבד');return}
   const r=new FileReader();
   r.onload=()=>{try{
     const d=JSON.parse(r.result);if(!d||d.app!=='bstat'||!Array.isArray(d.projects))throw 0;
-    const ps=d.projects.filter(p=>p&&p.id&&typeof p.name==='string'&&Array.isArray(p.floors)&&Array.isArray(p.trades)).map(p=>({id:String(p.id),name:p.name,floors:p.floors,trades:p.trades,created:+p.created||Date.now()}));
-    const ids=new Set(ps.map(p=>p.id));const cs={};
-    for(const k in (d.cells||{})){const c=d.cells[k];if(c&&ids.has(String(c.pid))&&typeof c.s==='number'&&c.s>=0&&c.s<4){const pid=String(c.pid),tid=String(c.tid),apt=String(c.apt);const p=ps.find(x=>x.id===pid);const t=p.trades.find(x=>x.id===tid);cs[cid(pid,tid,apt)]={pid,tid,tn:t?t.name:'',apt,s:c.s,note:String(c.note||''),at:+c.at||0,by:String(c.by||'')}}}
-    W.bulk(ps,cs);const n=ps.length;if(ps[0])cur=ps[0].id;lsSet(LSC,cur);undo=[];
+    const ps=d.projects.filter(p=>p&&p.id&&typeof p.name==='string'&&Array.isArray(p.floors)&&Array.isArray(p.trades)).map(p=>{const ex=projects.find(x=>x.id===String(p.id));const mine=ex&&isPAdmin(ex);return{id:mine?ex.id:(ex?'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6):String(p.id)),oid:String(p.id),name:p.name,floors:p.floors,trades:p.trades,created:+p.created||Date.now(),owner:mine?ex.owner:ME(),roles:mine?ex.roles:newRoles()}});
+    const ids=new Set(ps.map(p=>p.oid));const cs={};
+    for(const k in (d.cells||{})){const c=d.cells[k];if(c&&ids.has(String(c.pid))&&typeof c.s==='number'&&c.s>=0&&c.s<4){const p=ps.find(x=>x.oid===String(c.pid));const pid=p.id,tid=String(c.tid),apt=String(c.apt);const t=p.trades.find(x=>x.id===tid);cs[cid(pid,tid,apt)]={pid,tid,tn:t?t.name:'',apt,s:c.s,note:String(c.note||''),at:+c.at||0,by:String(c.by||'')}}}
+    ps.forEach(p=>delete p.oid);W.bulk(ps,cs);const n=ps.length;if(ps[0])cur=ps[0].id;lsSet(LSC,cur);undo=[];
     $('mData').classList.remove('on');render();toast(`יובאו ${n} פרויקטים`);
   }catch(e){toast('הקובץ אינו קובץ גיבוי תקין')}};
   r.readAsText(file);
@@ -634,8 +636,8 @@ function importData(file){
 $('dFile').addEventListener('change',e=>{const f=e.target.files[0];if(f)importData(f);e.target.value=''});
 function delProj(){
   const b=$('pDel');if(!b.dataset.arm){b.dataset.arm='1';b.textContent='לחץ שוב למחיקה סופית';return}
-  const id=$('mProj').dataset.id;W.delProject(id);
-  cur=projects[0]&&projects[0].id;$('mProj').classList.remove('on');render();toast('הפרויקט נמחק');
+  const id=$('mProj').dataset.id;if(!isOwner(projects.find(x=>x.id===id))){toast('רק בעלי הפרויקט יכולים למחוק אותו');return}W.delProject(id);
+  cur=null;pick();$('mProj').classList.remove('on');render();toast('הפרויקט נמחק');
 }
 
 
@@ -708,11 +710,9 @@ new ResizeObserver(fitPrev).observe(document.body);
 function doPrint(){const p=P();const r=repHTML(p);$('printArea').innerHTML=r.html;const old=document.title;document.title=`${p.name} - ${r.title}${r.sub?' - '+r.sub:''}`;document.body.classList.add('printing');setTimeout(()=>{try{window.print()}catch(e){toast('לא ניתן לפתוח הדפסה')}setTimeout(()=>{document.title=old},500)},80)}
 window.addEventListener('afterprint',()=>document.body.classList.remove('printing'));
 document.addEventListener('change',e=>{const t=e.target;
-  if(t.id==='demoAs'){demoAs=t.value;undo=[];render();return}
-  if(t.id==='sOpen'){W.settings({openView:t.checked});toast('נשמר');return}
-  if(t.dataset.urole){const m=members.find(x=>x.id===t.dataset.urole);if(m){W.member({...m,role:t.value});render();toast('ההרשאה עודכנה')}return}
-  if(t.dataset.up||t.dataset.ut){const mid=t.dataset.up||t.dataset.ut;const key=t.dataset.up?'projects':'trades';const m=members.find(x=>x.id===mid);if(!m)return;
-    const vals=[...document.querySelectorAll(`[data-${t.dataset.up?'up':'ut'}="${CSS.escape(mid)}"]:checked`)].map(x=>x.value);W.member({...m,[key]:vals});toast('נשמר');return}
+  if(t.id==='demoAs'){demoAs=t.value;undo=[];if(view==='users'&&!isAdmin())view='all';render();return}
+  if(t.dataset.urole){const em=t.dataset.urole,v=t.value;updRoles(r=>{if(r[em]){r[em].role=v;if(v!=='editor')r[em].trades=[]}});toast('ההרשאה עודכנה');return}
+  if(t.dataset.ut){const em=t.dataset.ut;const vals=[...document.querySelectorAll(`[data-ut="${CSS.escape(em)}"]:checked`)].map(x=>x.value);updRoles(r=>{if(r[em])r[em].trades=vals});toast('נשמר');return}
   if(t.id==='rTrade'){rtrade=t.value;render()}
   else if(t.id==='rApt'){rapt=t.value;render()}
   else if(t.id==='rBy'){lsSet('bstat-by',t.value.trim());render()}
@@ -734,7 +734,7 @@ document.addEventListener('click',e=>{
   if(t.hasAttribute('data-close')){t.closest('.modal').classList.remove('on');return}
   if(t.dataset.fu!==undefined||t.dataset.fd!==undefined||t.dataset.fx!==undefined){floorOp(t);return}
   if(t.dataset.rt){rtype=t.dataset.rt;render();return}
-  if(t.dataset.udel){const b=t;if(!b.dataset.arm){b.dataset.arm='1';b.textContent='לחץ שוב';return}W.delMember(b.dataset.udel);render();toast('המשתמש הוסר');return}
+  if(t.dataset.udel){const b=t;if(!b.dataset.arm){b.dataset.arm='1';b.textContent='לחץ שוב';return}const em=b.dataset.udel;updRoles(r=>{delete r[em]});toast('המשתמש הוסר מהפרויקט');return}
   const id=t.id;
   if(id==='rPdf'){doPrint();return}
   if(id==='uAdd'){addMember();return}
@@ -745,11 +745,12 @@ document.addEventListener('click',e=>{
   if(id==='rPrint'){doPrint();return}
   if(id==='gGo'){genLayout();return}
   if(id==='fTop'||id==='fBot'){const nf={label:'',apts:[]};if(id==='fTop')draft.unshift(nf);else draft.push(nf);drawRows();($(id==='fTop'?'fRows':'fRows').querySelectorAll('[data-fl]')[id==='fTop'?0:draft.length-1]||{focus(){}}).focus();return}
-  if(id==='bData'){drawLast();$('dTxt').textContent=DEMO?'במצב הדגמה הנתונים נשמרים במכשיר זה בלבד. קובץ גיבוי מאפשר להעביר אותם — וגם לייבא אותם לגרסה המחוברת.':'הנתונים נשמרים בשרת ומשותפים לכל המשתמשים. מומלץ להוריד מדי פעם קובץ גיבוי לשמירה.';$('dImp').style.display=isAdmin()?'':'none';$('mData').classList.add('on');return}
+  if(id==='bData'){drawLast();$('dTxt').textContent=DEMO?'במצב הדגמה הנתונים נשמרים במכשיר זה בלבד. קובץ גיבוי מאפשר להעביר אותם — וגם לייבא אותם לגרסה המחוברת.':'הנתונים נשמרים בשרת ומשותפים עם מי שהוזמן לפרויקט. הגיבוי כאן הוא של הפרויקט הנוכחי. ייבוא יוצר פרויקט בבעלותך.';$('dImp').style.display='';$('mData').classList.add('on');return}
   if(id==='dExp'){exportData(false);return}
   if(id==='dExpOne'){exportData(true);return}
-  if(id==='bShare'){const p=P();$('shWa').href='https://wa.me/?text='+encodeURIComponent((p?waText(p)+'\n\n':'')+APPURL);$('shSum').disabled=!p;$('mShare').classList.add('on');return}
-  if(id==='shApp'){doShare({title:'סטטוס דירות',text:'כניסה לאפליקציית סטטוס הדירות:',url:APPURL});return}
+  if(id==='bShare'){const p=P();$('shWa').href='https://wa.me/?text='+encodeURIComponent((p?waText(p)+'\n\n':'')+APPURL);$('shSum').disabled=!p;$('shInvWrap').style.display=isAdmin()?'':'none';$('mShare').classList.add('on');return}
+  if(id==='shInv'){$('mShare').classList.remove('on');view='users';render();scrollTo(0,0);setTimeout(()=>{const e=$('uEm');if(e)e.focus()},50);return}
+  if(id==='shApp'){doShare({title:'סטטוס דירות',text:'אפליקציית סטטוס דירות לפי מקצוע — אפשר לפתוח בה פרויקטים משלך:',url:APPURL});return}
   if(id==='shCopy'){navigator.clipboard.writeText(APPURL).then(()=>toast('הקישור הועתק'),()=>toast(APPURL));return}
   if(id==='shSum'){const p=P();if(p)doShare({title:p.name,text:waText(p)+'\n\n'+APPURL});return}
   if(id==='bPrint'){window.print();return}
@@ -765,21 +766,23 @@ document.addEventListener('click',e=>{
   else if(id==='bTsv'){const p=P();const tsv=['דירה\tקומה\t'+p.trades.map(x=>x.name).join('\t')].concat(apts(p).map(a=>a.n+'\t'+a.fl+'\t'+p.trades.map(x=>{const c=cell(p.id,x.id,a.n);return ST[c.s]+(c.note?' ('+c.note.replace(/\s+/g,' ')+')':'')}).join('\t'))).join('\n');
     navigator.clipboard.writeText(tsv).then(()=>toast('הטבלה הועתקה — הדבק באקסל'),()=>toast('לא ניתן להעתיק'))}
 });
-$('psel').addEventListener('change',e=>{cur=e.target.value;lsSet(LSC,cur);undo=[];render()});
+$('psel').addEventListener('change',e=>{cur=e.target.value;lsSet(LSC,cur);undo=[];if(view==='users'&&!isAdmin())view='all';render()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.modal.on').forEach(m=>m.classList.remove('on'))});
 document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('on')}));
 
 /* ---------- members ---------- */
 function addMember(){
+  const p=P();if(!p||!isPAdmin(p))return;
   const em=$('uEm').value.trim().toLowerCase();if(!/^[^\s@\/]+@[^\s@\/]+\.[^\s@\/]+$/.test(em)){toast('כתובת מייל לא תקינה');return}
-  if(members.some(m=>m.id===em)){toast('המשתמש כבר קיים');return}
-  W.member({id:em,name:$('uNm').value.trim(),role:$('uRole').value,projects:[],trades:[],at:Date.now(),addedBy:me.email});render();toast('המשתמש נוסף — הוא יכול להיכנס עם המייל הזה');
+  if((p.roles||{})[em]){toast('המשתמש כבר בפרויקט');return}
+  if(Object.keys(p.roles||{}).length>=300){toast('הגעת למקסימום משתמשים בפרויקט');return}
+  updRoles(r=>{r[em]={role:$('uRole').value,name:$('uNm').value.trim(),trades:[]}});toast('נוסף — עכשיו שלח לו את הקישור (כפתור "שתף")');
 }
 
 /* ---------- auth (Firebase) ---------- */
 const FBV='10.12.2',FBB=`https://www.gstatic.com/firebasejs/${FBV}/`;
-let unsubs=[],allMemSub=null;
-function stopSubs(){unsubs.forEach(u=>{try{u()}catch(e){}});unsubs=[];if(allMemSub){allMemSub();allMemSub=null}}
+let unsubs=[];
+function stopSubs(){unsubs.forEach(u=>{try{u()}catch(e){}});unsubs=[];if(cellSub){cellSub();cellSub=null}cellPid=null}
 async function fbStart(){
   try{
     const [a,au,fs]=await Promise.all([import(FBB+'firebase-app.js'),import(FBB+'firebase-auth.js'),import(FBB+'firebase-firestore.js')]);
@@ -789,7 +792,7 @@ async function fbStart(){
     au.getRedirectResult(auth).catch(e=>{loginMsg='הכניסה נכשלה: '+(e.code||'');render()});
     if(au.isSignInWithEmailLink(auth,location.href)){const em=lsGet('bstat-em');if(em)await finishLink(em);else{linkPending=true}}
     au.onAuthStateChanged(auth,u=>{
-      stopSubs();myMember=null;members=[];projects=[];cells={};loaded=false;noAccess=false;
+      stopSubs();projects=[];cells={};loaded=false;
       me=u?{email:(u.email||'').toLowerCase(),name:u.displayName||''}:null;authReady=true;
       if(me){linkPending=false;if(!lsGet('bstat-by')&&me.name)lsSet('bstat-by',me.name);subscribe()}
       render();
@@ -797,22 +800,38 @@ async function fbStart(){
   }catch(e){authReady=true;msg='לא ניתן לטעון את רכיבי ההתחברות — בדוק חיבור לאינטרנט ורענן.';render()}
 }
 function subscribe(){
-  const{fs,db}=FB;let gotP=false,gotC=false;
-  const done=()=>{if(gotP&&gotC){loaded=true}};
-  const denied=e=>{if(e&&e.code==='permission-denied'){noAccess=true;loaded=true;render()}else{msg='בעיה בחיבור לנתונים — מציג נתונים שמורים אם יש.';render()}};
-  unsubs.push(fs.onSnapshot(fs.doc(db,'settings','app'),d=>{const was=settings.openView;settings=d.exists()?{openView:true,...d.data()}:{openView:true};
-    if(!d.exists()&&ADMINS.includes(me.email))fs.setDoc(fs.doc(db,'settings','app'),{openView:true}).catch(()=>{});
-    if(noAccess&&settings.openView!==was)resub();render()},()=>{}));
-  unsubs.push(fs.onSnapshot(fs.doc(db,'members',me.email),d=>{const had=!!myMember;myMember=d.exists()?{id:d.id,...d.data()}:null;
-    if(isAdmin()&&!allMemSub)subAllMembers();if(!isAdmin()&&allMemSub){allMemSub();allMemSub=null;members=[]}
-    if(noAccess&&(!!myMember)!==had)resub();render()},()=>{}));
-  if(ADMINS.includes(me.email))subAllMembers();
-  unsubs.push(fs.onSnapshot(fs.collection(db,'projects'),s=>{projects=s.docs.map(d=>({...d.data(),id:d.id}));gotP=true;noAccess=false;done();pick();render()},denied));
-  unsubs.push(fs.onSnapshot(fs.collection(db,'cells'),s=>{const n={};for(const d of s.docs){const x=d.data();if(x&&x.pid!=null)n[cid(x.pid,x.tid,x.apt)]=x}cells=n;gotC=true;done();render()},denied));
+  const{fs,db}=FB;
+  unsubs.push(fs.onSnapshot(fs.query(fs.collection(db,'projects'),fs.where('memberEmails','array-contains',me.email)),s=>{
+    projects=s.docs.map(d=>({...d.data(),id:d.id}));loaded=true;msg='';pick();render()},
+    e=>{console.warn(e);loaded=true;msg='בעיה בחיבור לנתונים — מציג נתונים שמורים אם יש.';render()}));
+  migrateLegacy();
 }
-function subAllMembers(){const{fs,db}=FB;allMemSub=fs.onSnapshot(fs.collection(db,'members'),s=>{members=s.docs.map(d=>({id:d.id,...d.data()}));render()},()=>{})}
-let resubT=null;
-function resub(){clearTimeout(resubT);resubT=setTimeout(()=>{stopSubs();noAccess=false;subscribe();render()},300)}
+function subCells(){
+  const p=P();const pid=p?p.id:null;if(pid===cellPid)return;
+  if(cellSub){cellSub();cellSub=null}cells={};cellPid=pid;if(!pid)return;
+  const{fs,db}=FB;
+  cellSub=fs.onSnapshot(fs.collection(db,'projects',pid,'cells'),s=>{const n={};for(const d of s.docs){const x=d.data();if(x&&x.pid!=null)n[cid(x.pid,x.tid,x.apt)]=x}cells=n;render()},e=>console.warn(e));
+}
+async function migrateLegacy(){
+  if(!LEGACY.includes(me.email))return;
+  const{fs,db}=FB;let old;try{old=await fs.getDocs(fs.collection(db,'cells'))}catch(e){return}
+  let mem=[];try{mem=(await fs.getDocs(fs.collection(db,'members'))).docs.map(d=>({id:d.id,...d.data()}))}catch(e){}
+  const pids=new Set(old.docs.map(d=>d.data().pid).filter(Boolean));const lc=lsGet(LSC);if(lc)pids.add(lc);
+  let n=0;
+  for(const pid of pids){
+    let snap;try{snap=await fs.getDoc(fs.doc(db,'projects',pid))}catch(e){continue}
+    if(!snap.exists())continue;const d=snap.data();if(d.memberEmails)continue;
+    const roles={[me.email]:{role:'admin',name:me.name||'',trades:[]}};
+    for(const m of mem){if(m.id===me.email)continue;if((m.projects||[]).length&&!m.projects.includes(pid))continue;
+      roles[m.id]={role:['admin','editor','viewer'].includes(m.role)?m.role:'viewer',name:m.name||'',trades:m.role==='editor'?(m.trades||[]):[]}}
+    try{await fs.setDoc(fs.doc(db,'projects',pid),projDoc({...d,id:pid,owner:me.email,roles}))}catch(e){console.warn(e);continue}
+    const cs=old.docs.filter(x=>x.data().pid===pid);
+    try{await batched(cs,(b,x)=>b.set(fs.doc(db,'projects',pid,'cells',x.id),{...x.data(),note:String(x.data().note||''),by:me.email}));
+      await batched(cs,(b,x)=>b.delete(fs.doc(db,'cells',x.id)))}catch(e){console.warn(e)}
+    n++;
+  }
+  if(n){try{for(const m of mem)await fs.deleteDoc(fs.doc(db,'members',m.id));await fs.deleteDoc(fs.doc(db,'settings','app'))}catch(e){}toast(n+' פרויקטים הועברו למבנה ההרשאות החדש')}
+}
 async function googleIn(){
   const{au,auth}=FB;const prov=new au.GoogleAuthProvider();prov.setCustomParameters({prompt:'select_account'});
   try{await au.signInWithPopup(auth,prov)}
@@ -833,9 +852,9 @@ function doSignOut(){if(DEMO)return;stopSubs();FB.au.signOut(FB.auth);undo=[]}
 
 /* ---------- boot ---------- */
 cur=lsGet(LSC);
-function pick(){if(!projects.some(p=>p.id===cur)){const s=[...projects].sort((a,b)=>(a.created||0)-(b.created||0));cur=s[0]&&s[0].id}}
+function pick(){const vp=visProjects();if(!vp.some(p=>p.id===cur)){const s=[...vp].sort((a,b)=>(a.created||0)-(b.created||0));cur=s[0]&&s[0].id}}
 render();
-if(DEMO){me={email:'demo',name:''};authReady=true;loadLocal();loaded=true;pick();render()}
+if(DEMO){me={email:'demo@local',name:''};authReady=true;loadLocal();loaded=true;pick();render()}
 else fbStart();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }

@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>סטטוס דירות</title>
 <meta name="theme-color" content="#1e2226">
 <link rel="manifest" href="manifest.webmanifest">
@@ -293,6 +293,29 @@ th{background:light-dark(#e6e8eb,#1e2226);color:var(--hdrInk)}
 .login .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .linkbtn{background:none;border:0;color:var(--mut);text-decoration:underline;font-size:13px;padding:6px 0;min-height:32px}
 .badge{display:inline-block;background:#d93a2b;color:#fff;border-radius:10px;font-size:11px;padding:1px 6px;margin-inline-start:4px}
+
+/* ---- התאמה לכל הטלפונים (סמסונג, אייפון, גודל גופן מוגדל) ---- */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.pct{white-space:normal}
+header .btn{white-space:normal!important;overflow-wrap:normal;word-break:normal;min-width:0}
+*,*::before,*::after{box-sizing:border-box}
+img,svg,canvas,table{max-width:100%}
+.card,.ucard,.kpi,.dlg,.login,.rolehelp,.addu,li,p,h1,h2,h3,label,.mut,.hint{overflow-wrap:anywhere;min-width:0}
+button,.btn,select,input,textarea{max-width:100%}
+input,select,textarea{font-size:max(16px,1em)}
+.btn,nav button,.chips button,.brush button{white-space:normal;line-height:1.2}
+.fl,.row,.grid,.kpis,.sts,.aptall,.frow,.g4,.sr{min-width:0}
+.fl>.lb{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;font-size:min(1em,3.4vw)}
+.ap{overflow:hidden;white-space:nowrap;text-overflow:clip;line-height:1;min-width:0;font-size:clamp(9px,3vw,13px)}
+.big .ap{font-size:clamp(12px,4.6vw,20px)}
+.aptall button{min-width:0;overflow:hidden}.aptall button span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.kpi .kn{font-size:clamp(22px,7vw,34px)}
+/* חלונות קופצים — תמיד במרכז ונגללים בתוכם */
+.modal{inset:0;width:100%;height:100%;height:100dvh;overflow-y:auto;overscroll-behavior:contain;align-items:safe center;justify-content:center;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
+.dlg{margin:auto;width:min(560px,100%);max-height:none;overflow:visible;flex:0 1 auto}
+body:has(.modal.on){overflow:hidden}
+@media(max-width:420px){.dlg{padding:14px}.dlg h2{font-size:20px}.sts button{min-height:44px;font-size:14px}.login .row2{grid-template-columns:1fr}.tview{gap:12px}main{padding-inline:10px}}
+@media(max-width:360px){.fl{grid-template-columns:3.2em 1fr}.big .fl{grid-template-columns:4em 1fr}}
 </style>
 </head>
 <body>

@@ -1,0 +1,60 @@
+rules_version = '2';
+// כללי אבטחה — סטטוס דירות לפי מקצוע
+// המנהל הראשי: idanamos@gmail.com (אותו מייל כמו ב-config.js)
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function superAdmins() { return ['idanamos@gmail.com']; } // באותיות קטנות בלבד
+
+    function signedIn() {
+      return request.auth != null && request.auth.token.email != null
+        && request.auth.token.email_verified == true;
+    }
+    function myEmail() { return request.auth.token.email.lower(); }
+    function memPath() { return /databases/$(database)/documents/members/$(myEmail()); }
+    function isMember() { return signedIn() && exists(memPath()); }
+    function mem() { return get(memPath()).data; }
+    function isAdmin() {
+      return signedIn() && (myEmail() in superAdmins() || (isMember() && mem().role == 'admin'));
+    }
+    function openView() {
+      return exists(/databases/$(database)/documents/settings/app)
+        && get(/databases/$(database)/documents/settings/app).data.openView == true;
+    }
+    function canView() { return isAdmin() || isMember() || (signedIn() && openView()); }
+    function tradeName(d) {
+      return get(/databases/$(database)/documents/projects/$(d.pid)).data.tmap[d.tid];
+    }
+    function canEditCell(d) {
+      return isAdmin() || (isMember() && mem().role == 'editor'
+        && (mem().projects.size() == 0 || d.pid in mem().projects)
+        && (mem().trades.size() == 0 || tradeName(d) in mem().trades));
+    }
+    function validCell(d) {
+      return d.by == myEmail() && d.s is int && d.s >= 0 && d.s <= 3
+        && d.pid is string && d.tid is string && d.apt is string
+        && d.note is string && d.note.size() <= 1000;
+    }
+
+    match /settings/{id} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+    match /members/{email} {
+      allow read: if isAdmin() || (signedIn() && email == myEmail());
+      allow write: if isAdmin();
+    }
+    match /projects/{pid} {
+      allow read: if canView();
+      allow write: if isAdmin();
+    }
+    match /cells/{id} {
+      allow read: if canView();
+      allow create: if validCell(request.resource.data) && canEditCell(request.resource.data);
+      allow update: if validCell(request.resource.data) && canEditCell(request.resource.data)
+        && resource.data.pid == request.resource.data.pid
+        && resource.data.tid == request.resource.data.tid;
+      allow delete: if isAdmin();
+    }
+  }
+}

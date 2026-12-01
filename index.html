@@ -8,6 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script src="config.js"></script>
+<script>try{var _t=localStorage.getItem("bstat-theme")||"light";if(_t!=="auto")document.documentElement.dataset.theme=_t}catch(e){document.documentElement.dataset.theme="light"}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="סטטוס דירות">
@@ -259,6 +260,39 @@ th{background:var(--steel);color:#f3f1ec;font-family:Rubik,Heebo,Arial;font-weig
 .rp .muted{color:#777}
 #printArea{display:none}
 @media print{body.printing *{-webkit-print-color-adjust:exact;print-color-adjust:exact}body.printing .rp .card,body.printing .rp .ab,body.printing .rp tr,body.printing .rp .sig,body.printing .rp .kpis{break-inside:avoid}body.printing .rp .rh{break-after:avoid}body.printing .rp h2{break-after:avoid}body.printing>*:not(#printArea){display:none!important}body.printing #printArea{display:block}body.printing{padding:0;background:#fff}body.printing .rp{width:auto}@page{size:A4;margin:10mm}}
+
+/* ===== light skin + tooltip + notes ===== */
+:root{--bg:light-dark(#f5f4f1,#16181b);--hdr:light-dark(#ffffff,#1e2226);--hdrInk:light-dark(#1b1e22,#f3f1ec);--hdrMut:light-dark(#5d6168,#b8bcc2);--hdrLine:light-dark(#c9ccd1,#6a7078);--hdrBtn:light-dark(#f1f2f3,#2c3137);--accInk:light-dark(#a35f00,#ffc400)}
+header{background:var(--hdr);color:var(--hdrInk);box-shadow:0 1px 0 var(--hdrLine)}
+header h1 small{color:var(--hdrMut)}
+header .btn,header select{color:var(--hdrInk);border-color:var(--hdrLine);background:transparent}
+header .btn.pri{color:#111;background:var(--hz);border-color:var(--hz)}
+.who{color:var(--hdrMut)}.who b{color:var(--hdrInk)}
+.who button,.who select{border:1px solid var(--hdrLine);color:var(--hdrInk);background:transparent;border-radius:4px;min-height:30px;font-size:13px;padding:2px 8px}
+.who .role{background:light-dark(#1e2226,#3a4048);color:var(--hz)}
+.brush{background:var(--hdr);box-shadow:0 -4px 0 var(--hz),0 -10px 24px rgb(0 0 0/.08)}
+.brush .lbl{color:var(--hdrMut)}
+.brush button{background:var(--hdrBtn);color:var(--hdrInk);border-color:var(--hdrLine)}
+.brush button.on{background:light-dark(#fff4c7,#3a4048)}
+.ch{background:var(--hdrBtn);color:var(--hdrInk);border-bottom:2px solid var(--line)}
+.ch svg{stroke:var(--accInk)}.ch .pc{color:var(--accInk)}
+th{background:light-dark(#e6e8eb,#1e2226);color:var(--hdrInk)}
+.chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dlg{background:var(--card)}
+.rp th{background:#1e2226;color:#fff}.rp .ch{background:#1e2226;color:#f3f1ec}.rp .ch svg{stroke:#ffc400}.rp .ch .pc{color:#ffc400}
+.tip{position:fixed;z-index:40;max-width:320px;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:8px;padding:8px 11px;font-size:13px;line-height:1.45;box-shadow:0 8px 24px rgb(0 0 0/.18);pointer-events:none}
+.tip b{font-size:14px}.tip ul{margin:6px 0 0;padding:0;list-style:none}.tip li{border-top:1px solid var(--soft);padding:4px 0}.tip small{color:var(--mut)}
+.nts{list-style:none;margin:8px 0;padding:0;max-height:240px;overflow:auto;border:1px solid var(--soft);border-radius:6px}
+.nts li{padding:8px 10px;border-bottom:1px solid var(--soft);display:flex;gap:8px;align-items:flex-start}
+.nts li:last-child{border-bottom:0}.nts .tx{flex:1;white-space:pre-wrap}.nts small{display:block;color:var(--mut);font-size:12px}
+.nts button{border:1px solid var(--soft);background:none;border-radius:4px;font-size:12px;min-height:28px;padding:0 8px;color:var(--mut)}
+.aptall{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-top:6px}
+.aptall button{display:flex;justify-content:space-between;gap:6px;align-items:center;border:1.5px solid var(--soft);background:var(--card);border-radius:6px;padding:6px 8px;font-size:13px;min-height:40px;text-align:start}
+.aptall button.on{border-color:var(--ink);box-shadow:inset 0 -3px 0 var(--hz)}
+.aptall .sw{flex:none}
+.login .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.linkbtn{background:none;border:0;color:var(--mut);text-decoration:underline;font-size:13px;padding:6px 0;min-height:32px}
+.badge{display:inline-block;background:#d93a2b;color:#fff;border-radius:10px;font-size:11px;padding:1px 6px;margin-inline-start:4px}
 </style>
 </head>
 <body>
@@ -279,6 +313,7 @@ th{background:var(--steel);color:#f3f1ec;font-family:Rubik,Heebo,Arial;font-weig
   <button data-v="sum">סיכום ושיתוף</button>
   <button data-v="rep">דוחות PDF</button>
   <button data-v="users" id="tUsers" hidden>משתמשים והרשאות</button>
+  <button data-v="admin" id="tAdmin" hidden>אישור משתמשים</button>
 </nav>
 <main id="main"></main>
 <div class="brush" id="brush"></div>
@@ -286,10 +321,14 @@ th{background:var(--steel);color:#f3f1ec;font-family:Rubik,Heebo,Arial;font-weig
 <div class="modal" id="mCell"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="cT">
   <h2 id="cT"></h2>
   <div class="sts" id="cSts"></div>
-  <label for="cNote">הערה</label>
-  <textarea id="cNote" placeholder="למשל: חסר ידית, ממתין לזכוכית"></textarea>
   <p class="hint" id="cAt"></p>
-  <div class="acts"><button class="btn pri" id="cSave">שמירה</button><button class="btn" data-close>ביטול</button></div>
+  <label>הערות</label>
+  <ul class="nts" id="cNotes"></ul>
+  <div id="cAddWrap"><textarea id="cNote" placeholder="הוספת הערה — למשל: חסר ידית, ממתין לזכוכית" style="min-height:64px"></textarea>
+  <div class="acts" style="margin:6px 0"><button class="btn" id="cAddNote">הוספת הערה</button></div></div>
+  <label>הדירה בכל המקצועות</label>
+  <div class="aptall" id="cApt"></div>
+  <div class="acts"><button class="btn pri" id="cSave">שמירה וסגירה</button><button class="btn" data-close>סגירה</button></div>
 </div></div>
 
 <div class="modal" id="mProj"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="pT">
@@ -338,6 +377,7 @@ th{background:var(--steel);color:#f3f1ec;font-family:Rubik,Heebo,Arial;font-weig
   <div class="acts"><button class="btn" data-close>סגירה</button></div>
 </div></div>
 <div id="printArea"></div>
+<div class="tip" id="tip" hidden></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -346,7 +386,7 @@ const ST=['לא התחיל','בביצוע','הושלם','לא רלוונטי'];
 const TPL_TRADES=['אלומיניום','ארונות חדרי רחצה','מטבחים ושיש','סניטרי','מיזוג','צבע יד שנייה','צבע יד שלישית',"תיקוני ריג'קטים"];
 const TPL_LAYOUT='קומה 7: 20*2, 21\nקומה 6: 19*2, 18\nקומה 5: 15, 16, 17\nקומה 4: 12, 13, 14\nקומה 3: 9, 10, 11\nקומה 2: 6, 7, 8\nקומה 1: 3, 4, 5\nקרקע: 1*2, 2\nמרתף -1: -\nמרתף -2: -';
 const LS='bstat-v1', LSC='bstat-cur';
-let db=null, local=true, cellSub=null, cellPid=null, draft=[], me=null, myMember=null, members=[], settings={openView:true}, authReady=false, demoAs='', noAccess=false, loginMsg='', linkPending=false, FB=null, projects=[], cells={}, cur=null, view='all', tsel=null, brush=2, undo=[], loaded=false, ro=false, msg='', timer=null;
+let db=null, local=true, cellSub=null, cellPid=null, appStatus=null, appUsers=[], unverified=null, appSub=null, draft=[], me=null, myMember=null, members=[], settings={openView:true}, authReady=false, demoAs='', noAccess=false, loginMsg='', linkPending=false, FB=null, projects=[], cells={}, cur=null, view='all', tsel=null, brush=2, undo=[], loaded=false, ro=false, msg='', timer=null;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const seg=s=>String(s).replace(/[^A-Za-z0-9_\-]/g,c=>'+'+c.charCodeAt(0).toString(16));
@@ -411,23 +451,26 @@ function visProjects(){return projects.filter(p=>roleOf(p))}
 function tName(pid,tid){const p=projects.find(x=>x.id===pid);const t=p&&p.trades.find(x=>x.id===tid);return t?t.name:''}
 function canEdit(pid,tid){const r=roleOf(projects.find(x=>x.id===pid));if(!r)return false;if(r.role==='admin')return true;if(r.role!=='editor')return false;return!(r.trades||[]).length||r.trades.includes(tName(pid,tid))}
 const canEditAny=p=>!!p&&p.trades.some(t=>canEdit(p.id,t.id));
+function isSuper(){return DEMO?!demoAs:!!(me&&LEGACY.includes(me.email))}
+function canCreate(){return DEMO?!demoAs:(isSuper()||appStatus==='approved')}
 function roleLabel(){const p=P();const r=roleOf(p);if(!r)return'';return isOwner(p)?'בעלים':r.role==='admin'?'מנהל':r.role==='editor'?'עורך':'צפייה'}
 function saveProject(p){const old=projects.find(x=>x.id===p.id);if(old&&!isPAdmin(old)){toast('רק מנהל הפרויקט יכול לערוך אותו');return}W.project(p)}
 function updRoles(fn){const p=P();if(!p||!isPAdmin(p))return;const roles=JSON.parse(JSON.stringify(p.roles||{}));fn(roles);if(!roles[p.owner])return;W.project({...p,roles});render()}
 
 /* ---------- cell edits ---------- */
+const notesOf=c=>c?(Array.isArray(c.notes)?c.notes:(c.note?[{t:c.note,by:c.by||'',at:c.at||0}]:[])):[];
 function setCell(tid,a,patch,noUndo){
   const p=P();if(!p)return;
   if(!canEdit(p.id,tid)){toast('אין לך הרשאה לעדכן את המקצוע הזה');return}
   const id=cid(p.id,tid,a);const prev=cells[id]||null;
-  const next={pid:p.id,tid,tn:tName(p.id,tid),apt:String(a),s:prev?prev.s:0,note:prev?prev.note||'':'',...patch,at:Date.now(),by:DEMO?(curEmail()||'demo'):me.email};
-  if(prev&&prev.s===next.s&&(prev.note||'')===next.note)return;
+  const next={pid:p.id,tid,tn:tName(p.id,tid),apt:String(a),s:prev?prev.s:0,note:prev?prev.note||'':'',notes:notesOf(prev),...patch,at:Date.now(),by:DEMO?(curEmail()||'demo'):me.email};
+  if(prev&&prev.s===next.s&&(prev.note||'')===next.note&&notesOf(prev).length===next.notes.length)return;
   if(!noUndo){undo.push({id,prev,tid,a});if(undo.length>50)undo.shift()}
   W.cell(id,next);render();
 }
 function doUndo(){
   const u=undo.pop();if(!u){toast('אין מה לבטל');return}
-  setCell(u.tid,u.a,u.prev?{s:u.prev.s,note:u.prev.note||''}:{s:0,note:''},true);toast('בוטל');
+  setCell(u.tid,u.a,u.prev?{s:u.prev.s,note:u.prev.note||'',notes:notesOf(u.prev)}:{s:0,note:'',notes:[]},true);toast('בוטל');
 }
 function hitApt(tid,a){
   const p0=P();if(!p0)return;
@@ -487,10 +530,10 @@ function vTrade(p){
   if(!p.trades.some(t=>t.id===tsel))tsel=p.trades[0]&&p.trades[0].id;
   const t=p.trades.find(x=>x.id===tsel);if(!t)return'';
   const st=stats(p,t.id);
-  const notes=apts(p).map(a=>({a,c:cell(p.id,t.id,a.n)})).filter(x=>x.c.note);
+  const notes=apts(p).map(a=>({a,c:cell(p.id,t.id,a.n)})).filter(x=>notesOf(x.c).length);
   return`<div class="chips">`+p.trades.map(x=>`<button data-tsel="${esc(x.id)}" class="${x.id===tsel?'on':''}">${esc(x.name)}</button>`).join('')+`</div>
   <div class="tview"><div class="card cb"><div class="big-head">${ico(t.name)}<h2 style="flex:1">${esc(t.name)}</h2><span class="pct">${st.pct}% · ${st.r[2]} הושלמו · ${st.r[1]} בביצוע</span></div>${bar(st)}${bld(p,t.id,true)}</div>
-  <div class="card cb"><h3>הערות במקצוע</h3>${notes.length?`<ul class="nlist">`+notes.map(x=>`<li><b>דירה ${esc(x.a.n)}</b> ${esc(x.c.note)}</li>`).join('')+`</ul>`:`<p class="pct">אין הערות. לבחירת "הערה" בסרגל התחתון ואז לחיצה על דירה.</p>`}</div></div>`;
+  <div class="card cb"><h3>הערות במקצוע</h3>${notes.length?`<ul class="nlist">`+notes.map(x=>`<li><b>דירה ${esc(x.a.n)}</b> ${notesOf(x.c).map(n=>esc(n.t)).join(' · ')}</li>`).join('')+`</ul>`:`<p class="pct">אין הערות. לבחירת "הערה" בסרגל התחתון ואז לחיצה על דירה.</p>`}</div></div>`;
 }
 function vTable(p){
   const A=apts(p);
@@ -515,10 +558,13 @@ function render(){
   const p=P();const signed=!!me;const adm=isAdmin();const vp=visProjects();
   $('demoBar').hidden=!DEMO;
   if(DEMO){const others=p?Object.keys(p.roles||{}).filter(e=>e!=='demo@local'):[];$('demoBar').innerHTML=`מצב הדגמה — הנתונים נשמרים במכשיר זה בלבד. `+(others.length||demoAs?`<label style="display:inline-flex;gap:6px;align-items:center">צפייה כמשתמש: <select id="demoAs" style="min-height:32px;padding:2px 6px;font-size:14px"><option value="">אני (בעלים)</option>${others.map(e=>`<option value="${esc(e)}"${e===demoAs?' selected':''}>${esc((p.roles[e].name||'')+' '+e)}</option>`).join('')}</select></label>`:'')}
-  $('who').innerHTML=signed?`<b>${esc(DEMO?(demoAs||'הדגמה'):me.email)}</b>${roleLabel()?`<span class="role">${roleLabel()}</span>`:''}${DEMO?'':'<button id="bOut">יציאה</button>'}`:'';
+  const th=lsGet('bstat-theme')||'light';const thSel=`<select id="thSel" aria-label="מראה"><option value="light"${th==='light'?' selected':''}>תצוגה בהירה</option><option value="dark"${th==='dark'?' selected':''}>תצוגה כהה</option><option value="auto"${th==='auto'?' selected':''}>לפי המכשיר</option></select>`;
+  $('who').innerHTML=(signed?`<b>${esc(DEMO?(demoAs||'הדגמה'):me.email)}</b>${roleLabel()?`<span class="role">${roleLabel()}</span>`:''}`:'')+thSel+(signed&&!DEMO?'<button id="bOut">יציאה</button>':'');
   const show=(id,on)=>{$(id).style.display=on?'':'none'};
-  show('psel',signed&&vp.length>1);show('bEdit',signed&&adm&&!!p);show('bNew',signed&&!(DEMO&&demoAs));show('bData',signed);show('bShare',signed);
-  $('tabs').style.display=signed&&p?'':'none';$('tUsers').hidden=!adm;
+  show('psel',signed&&vp.length>1);show('bEdit',signed&&adm&&!!p);show('bNew',signed&&canCreate());show('bData',signed);show('bShare',signed);
+  const sup=signed&&isSuper()&&!DEMO;const pend=appUsers.filter(u=>u.status==='pending').length;
+  $('tabs').style.display=signed&&(p||sup)?'':'none';$('tUsers').hidden=!adm;$('tAdmin').hidden=!sup;$('tAdmin').innerHTML='אישור משתמשים'+(pend?`<span class="badge">${pend}</span>`:'');
+  if(view==='admin'&&!sup)view='all';if(!p&&sup&&view!=='admin'&&pend)view='admin';
   if(view==='users'&&!adm)view='all';
   $('psel').innerHTML=vp.map(x=>`<option value="${esc(x.id)}"${x.id===cur?' selected':''}>${esc(x.name)}</option>`).join('');
   $('hname').textContent=p?p.name:'סטטוס דירות לפי מקצוע';
@@ -526,25 +572,40 @@ function render(){
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
   let h=msg?`<div class="note">${esc(msg)}</div>`:'';
   if(!authReady)h+=`<p class="pct">טוען…</p>`;
+  else if(unverified)h+=vVerify();
   else if(!signed)h+=vLogin();
   else if(!loaded)h+=`<p class="pct">טוען נתונים…</p>`;
-  else if(!p)h+=`<div class="login"><span class="tag">סטטוס גמרים</span><h2>${vp.length?'בחר פרויקט':'אין לך עדיין פרויקטים'}</h2><p>אפשר לפתוח פרויקט חדש משלך — אתה תהיה הבעלים ותחליט מי רואה אותו.</p>${DEMO&&demoAs?'':'<button class="btn pri" id="bFirst">יצירת פרויקט חדש</button>'}<p class="pct" style="margin-top:14px">כדי לצפות בפרויקט של מישהו אחר, בקש ממנו להוסיף אותך לפי המייל: <b dir="ltr">${esc(curEmail())}</b></p></div>`;
+  else if(view==='admin'&&sup)h+=vAdmin();
+  else if(!p)h+=`<div class="login"><span class="tag">סטטוס גמרים</span><h2>${vp.length?'בחר פרויקט':appStatus==='blocked'?'הגישה נחסמה':canCreate()?'אין לך עדיין פרויקטים':'ממתין לאישור'}</h2>${appStatus==='blocked'?'<p>מנהל המערכת חסם את הגישה שלך לאפליקציה.</p>':canCreate()?'<p>אפשר לפתוח פרויקט חדש משלך — אתה תהיה הבעלים ותחליט מי רואה אותו.</p><button class="btn pri" id="bFirst">יצירת פרויקט חדש</button>':'<p>הבקשה שלך להשתמש באפליקציה נשלחה למנהל המערכת. אחרי האישור תוכל לפתוח פרויקטים משלך. אם מישהו הוסיף אותך לפרויקט — הוא יופיע כאן אוטומטית.</p>'}<p class="pct" style="margin-top:14px">כדי לצפות בפרויקט של מישהו אחר, בקש ממנו להוסיף אותך לפי המייל: <b dir="ltr">${esc(curEmail())}</b></p></div>`;
   else if(view==='users')h+=vUsers();
   else h+=view==='all'?vAll(p):view==='trade'?vTrade(p):view==='table'?vTable(p):view==='rep'?vRep(p):vSum(p);
   $('main').innerHTML=h;
   if(view==='rep'&&p)fitPrev();
-  const edAny=canEditAny(p)&&view!=='users'&&view!=='rep';
-  $('brush').style.display=signed&&p&&view!=='users'&&view!=='rep'?'':'none';
+  const edAny=canEditAny(p)&&view!=='users'&&view!=='rep'&&view!=='admin';
+  $('brush').style.display=signed&&p&&view!=='users'&&view!=='rep'&&view!=='admin'?'':'none';
   $('brush').innerHTML=!edAny?`<span class="lbl">צפייה בלבד — לחיצה על דירה מציגה פרטים</span>`:`<span class="lbl">כלי סימון:</span>`+ST.map((n,i)=>`<button data-b="${i}" class="${brush===i?'on':''}"><span class="sw s${i}"></span>${n}</button>`).join('')+`<button data-b="n" class="${brush==='n'?'on':''}">הערה / פרטים</button><button data-undo>ביטול פעולה</button>`;
 }
 function vLogin(){
   if(linkPending)return`<div class="login"><h2>השלמת כניסה</h2><p>הקלד את כתובת המייל שאליה נשלח קישור הכניסה.</p><input id="lEm2" type="email" dir="ltr" placeholder="name@example.com" autocomplete="email"><button class="btn pri" id="bLink2">כניסה</button>${loginMsg?`<p class="hint">${esc(loginMsg)}</p>`:''}</div>`;
-  return`<div class="login"><span class="tag">סטטוס גמרים</span><h2>כניסה למערכת</h2><p class="pct">כל אחד יכול להיכנס ולפתוח פרויקטים משלו. פרויקט קיים נראה רק למי שהוזמן אליו.</p>
-  <button class="btn pri gbtn" id="bGoogle"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="#111" d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z"/><path fill="#111" opacity=".75" d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z"/><path fill="#111" opacity=".55" d="M6.4 14c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V7.4H3.1a10 10 0 0 0 0 9.2L6.4 14z"/><path fill="#111" opacity=".9" d="M12 5.9c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.4L6.4 10c.8-2.3 3-4.1 5.6-4.1z"/></svg>כניסה עם חשבון Google</button>
-  <div class="or">או קישור כניסה למייל</div>
-  <input id="lEm" type="email" dir="ltr" placeholder="name@example.com" autocomplete="email" value="${esc(lsGet('bstat-em')||'')}">
-  <button class="btn" id="bLink">שליחת קישור כניסה</button>
-  ${loginMsg?`<p class="hint" style="margin-top:10px">${esc(loginMsg)}</p>`:''}</div>`;
+  return`<div class="login"><span class="tag">סטטוס גמרים</span><h2>כניסה למערכת</h2><p class="pct">אפשר להירשם עם כל כתובת מייל, או להיכנס עם Google. השימוש באפליקציה באישור מנהל המערכת.</p>
+  <label for="lEm">מייל</label><input id="lEm" type="email" dir="ltr" placeholder="name@example.com" autocomplete="email" value="${esc(lsGet('bstat-em')||'')}">
+  <label for="lPw">סיסמה</label><input id="lPw" type="password" dir="ltr" placeholder="לפחות 6 תווים" autocomplete="current-password">
+  <div class="row2"><button class="btn pri" id="bPwIn">כניסה</button><button class="btn" id="bPwUp">הרשמה חדשה</button></div>
+  <button class="linkbtn" id="bPwReset">שכחתי סיסמה</button> · <button class="linkbtn" id="bLink">קישור כניסה למייל (בלי סיסמה)</button>
+  ${loginMsg?`<p class="hint" style="margin-top:6px;font-weight:700">${esc(loginMsg)}</p>`:''}
+  <div class="or">או</div>
+  <button class="btn gbtn" id="bGoogle" style="width:100%"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z"/><path fill="#34A853" d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z"/><path fill="#FBBC05" d="M6.4 14c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V7.4H3.1a10 10 0 0 0 0 9.2L6.4 14z"/><path fill="#EA4335" d="M12 5.9c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.4L6.4 10c.8-2.3 3-4.1 5.6-4.1z"/></svg>כניסה עם חשבון Google</button></div>`;
+}
+function vVerify(){
+  return`<div class="login"><span class="tag">סטטוס גמרים</span><h2>אימות כתובת המייל</h2><p>שלחנו מייל אימות ל-<b dir="ltr">${esc(unverified.email)}</b>. פתח אותו ולחץ על הקישור (בדוק גם בספאם), ואז חזור לכאן ולחץ "אימתתי".</p>
+  <button class="btn pri" id="bVerDone" style="width:100%">אימתתי — המשך</button>
+  <div class="acts"><button class="btn" id="bVerResend">שליחה חוזרת של מייל האימות</button><button class="btn" id="bOut2">יציאה</button></div>
+  ${loginMsg?`<p class="hint" style="font-weight:700">${esc(loginMsg)}</p>`:''}</div>`;
+}
+function vAdmin(){
+  const L=[...appUsers].sort((a,b)=>(b.at||0)-(a.at||0));
+  const grp=(st,title)=>{const xs=L.filter(u=>u.status===st);return`<h3 style="margin:18px 0 8px">${title} (${xs.length})</h3>`+(xs.length?`<div class="ulist">${xs.map(u=>`<div class="ucard"><div class="uhead"><div><b dir="ltr">${esc(u.id)}</b><div class="mut">${esc(u.name||'')}${u.at?' · נרשם '+new Date(u.at).toLocaleDateString('he-IL'):''}</div></div><div style="display:flex;gap:6px">${st!=='approved'?`<button class="btn sm pri" data-ap="${esc(u.id)}">אישור</button>`:''}${st!=='blocked'?`<button class="btn sm" data-bl="${esc(u.id)}">חסימה</button>`:''}</div></div></div>`).join('')}</div>`:'<p class="pct">אין</p>')};
+  return`<div class="rolehelp"><p>כאן אתה מאשר מי יכול להשתמש באפליקציה ולפתוח פרויקטים משלו. כל מי שנרשם מופיע כאן כ"ממתין".</p><p>מי שהוזמן לפרויקט רואה את אותו פרויקט גם לפני אישור. משתמש <b>חסום</b> לא רואה שום דבר באפליקציה.</p></div>`+grp('pending','ממתינים לאישור')+grp('approved','מאושרים')+grp('blocked','חסומים');
 }
 function vUsers(){
   const p=P();if(!p)return'';const roles=p.roles||{};const tn=p.trades.map(t=>t.name);
@@ -559,12 +620,29 @@ function vUsers(){
 /* ---------- dialogs ---------- */
 let cedit=null;
 function openCell(tid,a){
-  const p=P();const t=p.trades.find(x=>x.id===tid);const c=cell(p.id,tid,a);
-  cedit={tid,a,s:c.s};$('cT').textContent=`דירה ${a} · ${t?t.name:''}`;
+  const p=P();if(!p)return;const c=cell(p.id,tid,a);
+  cedit={tid,a,s:c.s};$('cNote').value='';drawCell();$('mCell').classList.add('on');
+}
+function drawCell(){
+  const p=P();const{tid,a}=cedit;const t=p.trades.find(x=>x.id===tid);const c=cell(p.id,tid,a);
   const ed=canEdit(p.id,tid);cedit.ro=!ed;
-  $('cNote').value=c.note||'';$('cNote').readOnly=!ed;$('cSave').style.display=ed?'':'none';
+  $('cT').textContent=`דירה ${a} · ${t?t.name:''}`;
+  $('cSave').style.display=ed?'':'none';$('cAddWrap').style.display=ed?'':'none';
   $('cAt').textContent=(c.at?'עודכן: '+new Date(c.at).toLocaleString('he-IL')+(c.by?' · ע״י '+c.by:''):'')+(ed?'':(c.at?' · ':'')+'צפייה בלבד');
-  drawSts();$('mCell').classList.add('on');
+  const ns=notesOf(c);const canDel=n=>ed&&(isPAdmin(p)||n.by===curEmail());
+  $('cNotes').innerHTML=ns.length?ns.map((n,i)=>`<li><span class="tx">${esc(n.t)}<small>${esc(n.n||n.by||'')}${n.at?' · '+new Date(n.at).toLocaleString('he-IL',{dateStyle:'short',timeStyle:'short'}):''}</small></span>${canDel(n)?`<button data-ndel="${i}" aria-label="מחיקת הערה">מחיקה</button>`:''}</li>`).join(''):'<li><span class="tx pct">אין הערות עדיין</span></li>';
+  $('cApt').innerHTML=p.trades.map(x=>{const cc=cell(p.id,x.id,a);const k=notesOf(cc).length;return`<button data-cg="${esc(x.id)}" class="${x.id===tid?'on':''}"><span>${esc(x.name)}${k?` · ${k} הערות`:''}</span><span class="sw s${cc.s}" title="${ST[cc.s]}"></span></button>`}).join('');
+  drawSts();
+}
+function addNote(){
+  const t=$('cNote').value.trim();if(!t)return false;
+  const p=P();const c=cell(p.id,cedit.tid,cedit.a);
+  const notes=[...notesOf(c),{t:t.slice(0,1000),by:curEmail(),n:(me&&me.name)||'',at:Date.now()}].slice(-50);
+  setCell(cedit.tid,cedit.a,{s:cedit.s,notes,note:t.slice(0,1000)});$('cNote').value='';return true;
+}
+function delNote(i){
+  const p=P();const c=cell(p.id,cedit.tid,cedit.a);const notes=notesOf(c).filter((_,k)=>k!==i);
+  setCell(cedit.tid,cedit.a,{notes,note:notes.length?notes[notes.length-1].t:''});drawCell();
 }
 function drawSts(){$('cSts').innerHTML=ST.map((n,i)=>`<button data-s="${i}" class="${cedit.s===i?'on':''}"${cedit.ro?' disabled':''}><span class="sw s${i}"></span>${n}</button>`).join('')}
 function openProj(p){
@@ -583,7 +661,7 @@ function saveProj(){
   const id=$('mProj').dataset.id;const old=projects.find(x=>x.id===id);
   const trades=names.map((n,i)=>{const o=old&&old.trades.find(t=>t.name===n);return o||{id:'t'+Date.now().toString(36)+i,name:n}});
   const p={id:id||'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,floors,trades,created:old?old.created:Date.now(),owner:old?old.owner:ME(),roles:old?old.roles:newRoles()};
-  saveProject(p);cur=p.id;lsSet(LSC,cur);$('mProj').classList.remove('on');render();toast('נשמר');
+  saveProject(p);cur=p.id;lsSet(LSC,cur);if(view==='admin'||view==='users')view='all';$('mProj').classList.remove('on');render();toast('נשמר');
 }
 const aptsTxt=f=>f.apts.map(a=>a.n+(a.w>1?'*'+a.w:'')).join(', ');
 function parseApts(t){return parseLayout('x:'+(t.trim()||'-'))[0].apts}
@@ -687,8 +765,8 @@ function repHTML(p){
     b+=`<div class="kpis" style="grid-template-columns:repeat(2,1fr)"><div class="kpi k2"><div class="kn">${ready}/${A.length}</div><div class="kl">דירות שכל המקצועות בהן הושלמו</div></div><div class="kpi k1"><div class="kn">${rows.length}</div><div class="kl">דירות עם עבודות פתוחות</div></div></div>`;
     b+=`<h2>דירות עם עבודות פתוחות — מהקרובה ביותר למסירה</h2>`+(rows.length?rows.map(x=>`<div class="ab"><h3><span>דירה ${esc(x.a.n)} · ${esc(x.a.fl)}</span><span>מוכנות ${x.pct}%</span></h3><table><tbody>`+x.rem.map(r=>`<tr><td class="l" style="width:34%"><b>${esc(r.t.name)}</b></td><td style="width:18%">${stp(r.c.s)}</td><td class="l">${esc(r.c.note)}</td></tr>`).join('')+`</tbody></table></div>`).join(''):`<p>כל הדירות מוכנות.</p>`);
   }else{
-    const groups=p.trades.map(t=>({t,ns:A.map(a=>({a,c:cell(p.id,t.id,a.n)})).filter(x=>x.c.note)})).filter(g=>g.ns.length);
-    b+=groups.length?groups.map(g=>`<div class="ab"><h3><span>${esc(g.t.name)}</span><span>${g.ns.length} הערות</span></h3><table><thead><tr><th style="width:12%">דירה</th><th style="width:14%">קומה</th><th style="width:16%">סטטוס</th><th>הערה</th><th style="width:13%">עודכן</th></tr></thead><tbody>`+g.ns.map(x=>`<tr><td><b>${esc(x.a.n)}</b></td><td>${esc(x.a.fl)}</td><td>${stp(x.c.s)}</td><td class="l">${esc(x.c.note)}</td><td>${fmtD(x.c.at)}</td></tr>`).join('')+`</tbody></table></div>`).join(''):`<p>אין הערות בפרויקט.</p>`;
+    const groups=p.trades.map(t=>({t,ns:A.map(a=>({a,c:cell(p.id,t.id,a.n)})).filter(x=>notesOf(x.c).length)})).filter(g=>g.ns.length);
+    b+=groups.length?groups.map(g=>`<div class="ab"><h3><span>${esc(g.t.name)}</span><span>${g.ns.reduce((k,x)=>k+notesOf(x.c).length,0)} הערות</span></h3><table><thead><tr><th style="width:12%">דירה</th><th style="width:14%">קומה</th><th style="width:16%">סטטוס</th><th>הערה</th><th style="width:13%">עודכן</th></tr></thead><tbody>`+g.ns.map(x=>`<tr><td><b>${esc(x.a.n)}</b></td><td>${esc(x.a.fl)}</td><td>${stp(x.c.s)}</td><td class="l">${notesOf(x.c).map(n=>`<div>${esc(n.t)} <span class="muted">(${esc(n.n||n.by||'')}${n.at?' '+fmtD(n.at):''})</span></div>`).join('')}</td><td>${fmtD(x.c.at)}</td></tr>`).join('')+`</tbody></table></div>`).join(''):`<p>אין הערות בפרויקט.</p>`;
   }
   const d=new Date().toLocaleDateString('he-IL');
   return{title,sub,html:`<div class="rp"><div class="rh"><span class="tag">${esc(p.name)}</span><h1>${esc(title)}${sub?' — '+esc(sub):''}</h1><div class="meta">תאריך הפקה: ${d}${by?' · הוכן ע״י: '+esc(by):''} · ${A.length} דירות · ${p.trades.length} מקצועות</div></div><div class="rb">${b}</div><div class="rf"><span>${esc(p.name)} · ${esc(title)}</span><span>${d}</span></div></div>`};
@@ -710,6 +788,7 @@ new ResizeObserver(fitPrev).observe(document.body);
 function doPrint(){const p=P();const r=repHTML(p);$('printArea').innerHTML=r.html;const old=document.title;document.title=`${p.name} - ${r.title}${r.sub?' - '+r.sub:''}`;document.body.classList.add('printing');setTimeout(()=>{try{window.print()}catch(e){toast('לא ניתן לפתוח הדפסה')}setTimeout(()=>{document.title=old},500)},80)}
 window.addEventListener('afterprint',()=>document.body.classList.remove('printing'));
 document.addEventListener('change',e=>{const t=e.target;
+  if(t.id==='thSel'){lsSet('bstat-theme',t.value);if(t.value==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t.value;return}
   if(t.id==='demoAs'){demoAs=t.value;undo=[];if(view==='users'&&!isAdmin())view='all';render();return}
   if(t.dataset.urole){const em=t.dataset.urole,v=t.value;updRoles(r=>{if(r[em]){r[em].role=v;if(v!=='editor')r[em].trades=[]}});toast('ההרשאה עודכנה');return}
   if(t.dataset.ut){const em=t.dataset.ut;const vals=[...document.querySelectorAll(`[data-ut="${CSS.escape(em)}"]:checked`)].map(x=>x.value);updRoles(r=>{if(r[em])r[em].trades=vals});toast('נשמר');return}
@@ -734,6 +813,9 @@ document.addEventListener('click',e=>{
   if(t.hasAttribute('data-close')){t.closest('.modal').classList.remove('on');return}
   if(t.dataset.fu!==undefined||t.dataset.fd!==undefined||t.dataset.fx!==undefined){floorOp(t);return}
   if(t.dataset.rt){rtype=t.dataset.rt;render();return}
+  if(t.dataset.ndel!==undefined){delNote(+t.dataset.ndel);return}
+  if(t.dataset.cg){if($('cNote').value.trim()&&!cedit.ro)addNote();const c=cell(P().id,t.dataset.cg,cedit.a);cedit={tid:t.dataset.cg,a:cedit.a,s:c.s};drawCell();return}
+  if(t.dataset.ap||t.dataset.bl){setAppUser(t.dataset.ap||t.dataset.bl,t.dataset.ap?'approved':'blocked');return}
   if(t.dataset.udel){const b=t;if(!b.dataset.arm){b.dataset.arm='1';b.textContent='לחץ שוב';return}const em=b.dataset.udel;updRoles(r=>{delete r[em]});toast('המשתמש הוסר מהפרויקט');return}
   const id=t.id;
   if(id==='rPdf'){doPrint();return}
@@ -741,6 +823,11 @@ document.addEventListener('click',e=>{
   if(id==='bOut'||id==='bOut2'){doSignOut();return}
   if(id==='bGoogle'){googleIn();return}
   if(id==='bLink'){sendLink();return}
+  if(id==='bPwIn'){pwIn();return}
+  if(id==='bPwUp'){pwUp();return}
+  if(id==='bPwReset'){pwReset();return}
+  if(id==='bVerDone'){verDone();return}
+  if(id==='bVerResend'){verResend();return}
   if(id==='bLink2'){finishLink($('lEm2').value);return}
   if(id==='rPrint'){doPrint();return}
   if(id==='gGo'){genLayout();return}
@@ -757,7 +844,8 @@ document.addEventListener('click',e=>{
   if(id==='bCsv'){const p=P();const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
     const rows=[['דירה','קומה',...p.trades.map(x=>x.name)]].concat(apts(p).map(a=>[a.n,a.fl,...p.trades.map(x=>{const c=cell(p.id,x.id,a.n);return ST[c.s]+(c.note?' ('+c.note+')':'')})]));
     download(`${p.name}-סטטוס-${stamp()}.csv`,'\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n'),'text/csv;charset=utf-8');return}
-  if(id==='cSave'){setCell(cedit.tid,cedit.a,{s:cedit.s,note:$('cNote').value.trim()});$('mCell').classList.remove('on')}
+  if(id==='cSave'){if(!addNote())setCell(cedit.tid,cedit.a,{s:cedit.s});$('mCell').classList.remove('on')}
+  else if(id==='cAddNote'){if(addNote())drawCell();else toast('כתוב הערה קודם')}
   else if(id==='bEdit')openProj(P());
   else if(id==='bNew'||id==='bFirst')openProj(null);
   else if(id==='pSave')saveProj();
@@ -791,19 +879,34 @@ async function fbStart(){
     const auth=au.getAuth(app);au.useDeviceLanguage(auth);FB={a,au,fs,db,auth};
     au.getRedirectResult(auth).catch(e=>{loginMsg='הכניסה נכשלה: '+(e.code||'');render()});
     if(au.isSignInWithEmailLink(auth,location.href)){const em=lsGet('bstat-em');if(em)await finishLink(em);else{linkPending=true}}
-    au.onAuthStateChanged(auth,u=>{
-      stopSubs();projects=[];cells={};loaded=false;
-      me=u?{email:(u.email||'').toLowerCase(),name:u.displayName||''}:null;authReady=true;
-      if(me){linkPending=false;if(!lsGet('bstat-by')&&me.name)lsSet('bstat-by',me.name);subscribe()}
-      render();
-    });
+    au.onAuthStateChanged(auth,onUser);
   }catch(e){authReady=true;msg='לא ניתן לטעון את רכיבי ההתחברות — בדוק חיבור לאינטרנט ורענן.';render()}
 }
+function onUser(u){
+  stopSubs();projects=[];cells={};loaded=false;appStatus=null;appUsers=[];authReady=true;
+  if(u&&!u.emailVerified){unverified={email:u.email};me=null;render();return}
+  unverified=null;
+  me=u?{email:(u.email||'').toLowerCase(),name:u.displayName||''}:null;
+  if(me){linkPending=false;loginMsg='';if(!lsGet('bstat-by')&&me.name)lsSet('bstat-by',me.name);subscribe()}
+  render();
+}
+const AUTH_ERR={'auth/invalid-credential':'מייל או סיסמה שגויים','auth/invalid-login-credentials':'מייל או סיסמה שגויים','auth/wrong-password':'סיסמה שגויה','auth/user-not-found':'אין משתמש עם המייל הזה — לחץ "הרשמה חדשה"','auth/email-already-in-use':'המייל כבר רשום — לחץ "כניסה" (או "שכחתי סיסמה")','auth/weak-password':'סיסמה חלשה — לפחות 6 תווים','auth/invalid-email':'כתובת מייל לא תקינה','auth/too-many-requests':'יותר מדי ניסיונות — נסה שוב בעוד כמה דקות','auth/missing-password':'חסרה סיסמה','auth/network-request-failed':'אין חיבור לאינטרנט'};
+const authErr=e=>AUTH_ERR[e&&e.code]||('הפעולה נכשלה ('+((e&&e.code)||'')+')');
+function creds(){const em=($('lEm').value||'').trim().toLowerCase(),pw=$('lPw')?$('lPw').value:'';if(!/^\S+@\S+\.\S+$/.test(em)){toast('כתובת מייל לא תקינה');return null}lsSet('bstat-em',em);return{em,pw}}
+async function pwIn(){const c=creds();if(!c)return;if(!c.pw){toast('הקלד סיסמה');return}try{await FB.au.signInWithEmailAndPassword(FB.auth,c.em,c.pw)}catch(e){loginMsg=authErr(e);render()}}
+async function pwUp(){const c=creds();if(!c)return;if(c.pw.length<6){toast('סיסמה של לפחות 6 תווים');return}
+  try{const r=await FB.au.createUserWithEmailAndPassword(FB.auth,c.em,c.pw);await FB.au.sendEmailVerification(r.user,{url:location.origin+location.pathname});loginMsg='';}catch(e){loginMsg=authErr(e);render()}}
+async function pwReset(){const c=creds();if(!c)return;try{await FB.au.sendPasswordResetEmail(FB.auth,c.em,{url:location.origin+location.pathname});loginMsg='נשלח מייל לאיפוס סיסמה ל-'+c.em}catch(e){loginMsg=authErr(e)}render()}
+async function verDone(){const u=FB.auth.currentUser;if(!u)return;try{await u.reload();if(FB.auth.currentUser.emailVerified){await FB.auth.currentUser.getIdToken(true);onUser(FB.auth.currentUser)}else{loginMsg='המייל עדיין לא אומת — לחץ על הקישור במייל ונסה שוב';render()}}catch(e){loginMsg=authErr(e);render()}}
+async function verResend(){const u=FB.auth.currentUser;if(!u)return;try{await FB.au.sendEmailVerification(u,{url:location.origin+location.pathname});loginMsg='מייל אימות נשלח שוב'}catch(e){loginMsg=authErr(e)}render()}
+async function setAppUser(id,status){if(DEMO||!isSuper())return;try{await FB.fs.setDoc(FB.fs.doc(FB.db,'appUsers',id),{status,decidedBy:me.email,decidedAt:Date.now()},{merge:true});toast(status==='approved'?'המשתמש אושר':'המשתמש נחסם')}catch(e){fail(e)}}
 function subscribe(){
   const{fs,db}=FB;
   unsubs.push(fs.onSnapshot(fs.query(fs.collection(db,'projects'),fs.where('memberEmails','array-contains',me.email)),s=>{
     projects=s.docs.map(d=>({...d.data(),id:d.id}));loaded=true;msg='';pick();render()},
     e=>{console.warn(e);loaded=true;msg='בעיה בחיבור לנתונים — מציג נתונים שמורים אם יש.';render()}));
+  if(isSuper()){unsubs.push(fs.onSnapshot(fs.collection(db,'appUsers'),s=>{appUsers=s.docs.map(d=>({id:d.id,...d.data()}));render()},e=>console.warn(e)))}
+  else{const ref=fs.doc(db,'appUsers',me.email);unsubs.push(fs.onSnapshot(ref,d=>{if(!d.exists()){appStatus='pending';fs.setDoc(ref,{status:'pending',name:me.name||'',at:Date.now()}).catch(e=>console.warn(e))}else appStatus=d.data().status;render()},e=>console.warn(e)))}
   migrateLegacy();
 }
 function subCells(){
@@ -848,7 +951,19 @@ async function finishLink(em){
   try{await FB.au.signInWithEmailLink(FB.auth,em,location.href);lsSet('bstat-em',em);linkPending=false;history.replaceState(null,'',location.pathname)}
   catch(e){loginMsg='הקישור לא תקף או שפג תוקפו — שלח קישור חדש';linkPending=false;history.replaceState(null,'',location.pathname);render()}
 }
-function doSignOut(){if(DEMO)return;stopSubs();FB.au.signOut(FB.auth);undo=[]}
+function doSignOut(){if(DEMO)return;unverified=null;loginMsg='';stopSubs();FB.au.signOut(FB.auth);undo=[]}
+
+/* ---------- hover tooltip ---------- */
+if(matchMedia('(hover:hover)').matches){
+  const tip=$('tip');let tk='';
+  const place=e=>{const w=tip.offsetWidth,h=tip.offsetHeight;let x=e.clientX+14,y=e.clientY+16;if(x+w>innerWidth-8)x=e.clientX-w-14;if(y+h>innerHeight-8)y=e.clientY-h-12;tip.style.left=Math.max(8,x)+'px';tip.style.top=Math.max(8,y)+'px'};
+  document.addEventListener('mouseover',e=>{const b=e.target.closest('.ap[data-t],td button[data-t]');if(!b||b.closest('.rp')||!P()){tip.hidden=true;tk='';return}
+    const k=b.dataset.t+'|'+b.dataset.a;if(k!==tk){tk=k;const p=P();const t=p.trades.find(x=>x.id===b.dataset.t);const c=cell(p.id,b.dataset.t,b.dataset.a);const ns=notesOf(c);
+      tip.innerHTML=`<b>דירה ${esc(b.dataset.a)} · ${esc(t?t.name:'')}</b><div><span class="sw s${c.s}" style="vertical-align:-3px"></span> ${ST[c.s]}${c.at?` <small>· ${new Date(c.at).toLocaleDateString('he-IL')}</small>`:''}</div>`+(ns.length?`<ul>${ns.slice(-4).reverse().map(n=>`<li>${esc(n.t)}<br><small>${esc(n.n||n.by||'')}${n.at?' · '+new Date(n.at).toLocaleDateString('he-IL'):''}</small></li>`).join('')}</ul>${ns.length>4?`<small>ועוד ${ns.length-4} הערות…</small>`:''}`:'<small>אין הערות</small>')+`<div><small>לכל ההערות: "הערה / פרטים" בסרגל ← לחיצה על הדירה</small></div>`}
+    tip.hidden=false;place(e)});
+  document.addEventListener('mousemove',e=>{if(!tip.hidden)place(e)});
+  document.addEventListener('scroll',()=>{tip.hidden=true;tk=''},true);
+}
 
 /* ---------- boot ---------- */
 cur=lsGet(LSC);

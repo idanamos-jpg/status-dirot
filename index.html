@@ -604,8 +604,8 @@ function vVerify(){
 }
 function vAdmin(){
   const L=[...appUsers].sort((a,b)=>(b.at||0)-(a.at||0));
-  const grp=(st,title)=>{const xs=L.filter(u=>u.status===st);return`<h3 style="margin:18px 0 8px">${title} (${xs.length})</h3>`+(xs.length?`<div class="ulist">${xs.map(u=>`<div class="ucard"><div class="uhead"><div><b dir="ltr">${esc(u.id)}</b><div class="mut">${esc(u.name||'')}${u.at?' · נרשם '+new Date(u.at).toLocaleDateString('he-IL'):''}</div></div><div style="display:flex;gap:6px">${st!=='approved'?`<button class="btn sm pri" data-ap="${esc(u.id)}">אישור</button>`:''}${st!=='blocked'?`<button class="btn sm" data-bl="${esc(u.id)}">חסימה</button>`:''}</div></div></div>`).join('')}</div>`:'<p class="pct">אין</p>')};
-  return`<div class="rolehelp"><p>כאן אתה מאשר מי יכול להשתמש באפליקציה ולפתוח פרויקטים משלו. כל מי שנרשם מופיע כאן כ"ממתין".</p><p>מי שהוזמן לפרויקט רואה את אותו פרויקט גם לפני אישור. משתמש <b>חסום</b> לא רואה שום דבר באפליקציה.</p></div>`+grp('pending','ממתינים לאישור')+grp('approved','מאושרים')+grp('blocked','חסומים');
+  const grp=(st,title)=>{const xs=L.filter(u=>u.status===st);return`<h3 style="margin:18px 0 8px">${title} (${xs.length})</h3>`+(xs.length?`<div class="ulist">${xs.map(u=>`<div class="ucard"><div class="uhead"><div><b dir="ltr">${esc(u.id)}</b><div class="mut">${esc(u.name||'')}${u.at?' · נרשם '+new Date(u.at).toLocaleDateString('he-IL'):''}${u.verified===false?' · <b>טרם אימת מייל</b>':''}</div></div><div style="display:flex;gap:6px">${st!=='approved'?`<button class="btn sm pri" data-ap="${esc(u.id)}">אישור</button>`:''}${st!=='blocked'?`<button class="btn sm" data-bl="${esc(u.id)}">חסימה</button>`:''}</div></div></div>`).join('')}</div>`:'<p class="pct">אין</p>')};
+  return`<div class="rolehelp"><p>כאן אתה מאשר מי יכול להשתמש באפליקציה ולפתוח פרויקטים משלו. כל מי שנרשם מופיע כאן כ"ממתין".</p><p>אפשר גם לאשר מראש לפי מייל — לפני שהאדם נרשם.</p></div><div class="addu"><label>מייל<input id="aEm" type="email" dir="ltr" placeholder="name@example.com"></label><button class="btn pri" id="aAdd">אישור משתמש</button></div><div class="rolehelp" style="display:none"><p>מי שהוזמן לפרויקט רואה את אותו פרויקט גם לפני אישור. משתמש <b>חסום</b> לא רואה שום דבר באפליקציה.</p></div>`+grp('pending','ממתינים לאישור')+grp('approved','מאושרים')+grp('blocked','חסומים');
 }
 function vUsers(){
   const p=P();if(!p)return'';const roles=p.roles||{};const tn=p.trades.map(t=>t.name);
@@ -820,6 +820,7 @@ document.addEventListener('click',e=>{
   const id=t.id;
   if(id==='rPdf'){doPrint();return}
   if(id==='uAdd'){addMember();return}
+  if(id==='aAdd'){addAppUser();return}
   if(id==='bOut'||id==='bOut2'){doSignOut();return}
   if(id==='bGoogle'){googleIn();return}
   if(id==='bLink'){sendLink();return}
@@ -882,9 +883,10 @@ async function fbStart(){
     au.onAuthStateChanged(auth,onUser);
   }catch(e){authReady=true;msg='לא ניתן לטעון את רכיבי ההתחברות — בדוק חיבור לאינטרנט ורענן.';render()}
 }
+function reqAccess(u,ver){try{const em=(u.email||'').toLowerCase();if(!em||DEMO)return;const{fs,db}=FB;const ref=fs.doc(db,'appUsers',em);fs.getDoc(ref).then(d=>{if(!d.exists())return fs.setDoc(ref,{status:'pending',name:u.displayName||'',at:Date.now(),verified:ver})}).catch(e=>console.warn(e))}catch(e){console.warn(e)}}
 function onUser(u){
   stopSubs();projects=[];cells={};loaded=false;appStatus=null;appUsers=[];authReady=true;
-  if(u&&!u.emailVerified){unverified={email:u.email};me=null;render();return}
+  if(u&&!u.emailVerified){unverified={email:u.email};me=null;reqAccess(u,false);render();return}
   unverified=null;
   me=u?{email:(u.email||'').toLowerCase(),name:u.displayName||''}:null;
   if(me){linkPending=false;loginMsg='';if(!lsGet('bstat-by')&&me.name)lsSet('bstat-by',me.name);subscribe()}
@@ -899,6 +901,7 @@ async function pwUp(){const c=creds();if(!c)return;if(c.pw.length<6){toast('סי
 async function pwReset(){const c=creds();if(!c)return;try{await FB.au.sendPasswordResetEmail(FB.auth,c.em,{url:location.origin+location.pathname});loginMsg='נשלח מייל לאיפוס סיסמה ל-'+c.em}catch(e){loginMsg=authErr(e)}render()}
 async function verDone(){const u=FB.auth.currentUser;if(!u)return;try{await u.reload();if(FB.auth.currentUser.emailVerified){await FB.auth.currentUser.getIdToken(true);onUser(FB.auth.currentUser)}else{loginMsg='המייל עדיין לא אומת — לחץ על הקישור במייל ונסה שוב';render()}}catch(e){loginMsg=authErr(e);render()}}
 async function verResend(){const u=FB.auth.currentUser;if(!u)return;try{await FB.au.sendEmailVerification(u,{url:location.origin+location.pathname});loginMsg='מייל אימות נשלח שוב'}catch(e){loginMsg=authErr(e)}render()}
+async function addAppUser(){const el=$('aEm');const em=(el.value||'').trim().toLowerCase();if(!/^\S+@\S+\.\S+$/.test(em)){toast('כתובת מייל לא תקינה');return}await setAppUser(em,'approved');el.value=''}
 async function setAppUser(id,status){if(DEMO||!isSuper())return;try{await FB.fs.setDoc(FB.fs.doc(FB.db,'appUsers',id),{status,decidedBy:me.email,decidedAt:Date.now()},{merge:true});toast(status==='approved'?'המשתמש אושר':'המשתמש נחסם')}catch(e){fail(e)}}
 function subscribe(){
   const{fs,db}=FB;
@@ -906,7 +909,7 @@ function subscribe(){
     projects=s.docs.map(d=>({...d.data(),id:d.id}));loaded=true;msg='';pick();render()},
     e=>{console.warn(e);loaded=true;msg='בעיה בחיבור לנתונים — מציג נתונים שמורים אם יש.';render()}));
   if(isSuper()){unsubs.push(fs.onSnapshot(fs.collection(db,'appUsers'),s=>{appUsers=s.docs.map(d=>({id:d.id,...d.data()}));render()},e=>console.warn(e)))}
-  else{const ref=fs.doc(db,'appUsers',me.email);unsubs.push(fs.onSnapshot(ref,d=>{if(!d.exists()){appStatus='pending';fs.setDoc(ref,{status:'pending',name:me.name||'',at:Date.now()}).catch(e=>console.warn(e))}else appStatus=d.data().status;render()},e=>console.warn(e)))}
+  else{const ref=fs.doc(db,'appUsers',me.email);unsubs.push(fs.onSnapshot(ref,d=>{if(!d.exists()){appStatus='pending';fs.setDoc(ref,{status:'pending',name:me.name||'',at:Date.now(),verified:true}).catch(e=>console.warn(e))}else appStatus=d.data().status;render()},e=>console.warn(e)))}
   migrateLegacy();
 }
 function subCells(){

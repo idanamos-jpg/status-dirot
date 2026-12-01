@@ -268,6 +268,7 @@ th{background:var(--steel);color:#f3f1ec;font-family:Rubik,Heebo,Arial;font-weig
   <button class="btn" id="bEdit">עריכת פרויקט</button>
   <button class="btn" id="bNew">פרויקט חדש</button>
   <button class="btn" id="bData">גיבוי ושחזור</button>
+  <button class="btn pri" id="bShare">שתף</button>
   <div class="who" id="who"></div>
 </header>
 <div class="demo" id="demoBar" hidden></div>
@@ -324,6 +325,15 @@ th{background:var(--steel);color:#f3f1ec;font-family:Rubik,Heebo,Arial;font-weig
   <div id="dImp"><label for="dFile">שחזור / ייבוא מקובץ גיבוי</label>
   <input type="file" id="dFile" accept=".json,application/json">
   <p class="hint">ייבוא מוסיף פרויקטים מהקובץ. פרויקט שכבר קיים (אותו פרויקט) — יוחלף בגרסה שבקובץ. זמין למנהל בלבד.</p></div>
+  <div class="acts"><button class="btn" data-close>סגירה</button></div>
+</div></div>
+<div class="modal" id="mShare"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="shT">
+  <h2 id="shT">שיתוף</h2>
+  <label>קישור לאפליקציה</label>
+  <p class="hint">מי שמקבל את הקישור נכנס עם המייל שלו. מה מותר לו — נקבע במסך "משתמשים והרשאות".</p>
+  <div class="acts"><button class="btn pri" id="shApp">שיתוף הקישור</button><button class="btn" id="shCopy">העתקת קישור</button></div>
+  <label>סיכום סטטוס של הפרויקט הנוכחי</label>
+  <div class="acts"><button class="btn pri" id="shSum">שיתוף הסיכום</button><a class="btn" id="shWa" target="_blank" rel="noopener">שליחה בוואטסאפ</a></div>
   <div class="acts"><button class="btn" data-close>סגירה</button></div>
 </div></div>
 <div id="printArea"></div>
@@ -500,7 +510,7 @@ function render(){
   if(DEMO)$('demoBar').innerHTML=`מצב הדגמה — הנתונים נשמרים במכשיר זה בלבד. לחיבור משתמשים יש למלא את config.js (ראו README). `+(members.length?`<label style="display:inline-flex;gap:6px;align-items:center">צפייה כמשתמש: <select id="demoAs" style="min-height:32px;padding:2px 6px;font-size:14px"><option value="">מנהל (אני)</option>${members.map(m=>`<option value="${esc(m.id)}"${m.id===demoAs?' selected':''}>${esc(m.name||m.id)}</option>`).join('')}</select></label>`:'');
   $('who').innerHTML=signed?`<b>${esc(DEMO?(demoAs||'הדגמה'):me.email)}</b><span class="role">${roleLabel()}</span>${DEMO?'':'<button id="bOut">יציאה</button>'}`:'';
   const show=(id,on)=>{$(id).style.display=on?'':'none'};
-  show('psel',view_ok&&projects.length>1);show('bEdit',view_ok&&adm&&!!p);show('bNew',view_ok&&adm);show('bData',view_ok);
+  show('psel',view_ok&&projects.length>1);show('bEdit',view_ok&&adm&&!!p);show('bNew',view_ok&&adm);show('bData',view_ok);show('bShare',view_ok);
   $('tabs').style.display=view_ok?'':'none';$('tUsers').hidden=!adm;
   if(view==='users'&&!adm)view='all';
   $('psel').innerHTML=projects.map(x=>`<option value="${esc(x.id)}"${x.id===cur?' selected':''}>${esc(x.name)}</option>`).join('');
@@ -708,6 +718,8 @@ document.addEventListener('change',e=>{const t=e.target;
   else if(t.id==='rBy'){lsSet('bstat-by',t.value.trim());render()}
 });
 
+const APPURL=location.origin+location.pathname;
+async function doShare(d){if(navigator.share){try{await navigator.share(d)}catch(e){}return}const t=(d.text?d.text+'\n':'')+(d.url||'');try{await navigator.clipboard.writeText(t);toast('הועתק — אפשר להדביק בוואטסאפ או במייל')}catch(e){toast('לא ניתן להעתיק')}}
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{
   const t=e.target.closest('button,[data-close]');if(!t)return;
@@ -736,6 +748,10 @@ document.addEventListener('click',e=>{
   if(id==='bData'){drawLast();$('dTxt').textContent=DEMO?'במצב הדגמה הנתונים נשמרים במכשיר זה בלבד. קובץ גיבוי מאפשר להעביר אותם — וגם לייבא אותם לגרסה המחוברת.':'הנתונים נשמרים בשרת ומשותפים לכל המשתמשים. מומלץ להוריד מדי פעם קובץ גיבוי לשמירה.';$('dImp').style.display=isAdmin()?'':'none';$('mData').classList.add('on');return}
   if(id==='dExp'){exportData(false);return}
   if(id==='dExpOne'){exportData(true);return}
+  if(id==='bShare'){const p=P();$('shWa').href='https://wa.me/?text='+encodeURIComponent((p?waText(p)+'\n\n':'')+APPURL);$('shSum').disabled=!p;$('mShare').classList.add('on');return}
+  if(id==='shApp'){doShare({title:'סטטוס דירות',text:'כניסה לאפליקציית סטטוס הדירות:',url:APPURL});return}
+  if(id==='shCopy'){navigator.clipboard.writeText(APPURL).then(()=>toast('הקישור הועתק'),()=>toast(APPURL));return}
+  if(id==='shSum'){const p=P();if(p)doShare({title:p.name,text:waText(p)+'\n\n'+APPURL});return}
   if(id==='bPrint'){window.print();return}
   if(id==='bCsv'){const p=P();const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
     const rows=[['דירה','קומה',...p.trades.map(x=>x.name)]].concat(apts(p).map(a=>[a.n,a.fl,...p.trades.map(x=>{const c=cell(p.id,x.id,a.n);return ST[c.s]+(c.note?' ('+c.note+')':'')})]));

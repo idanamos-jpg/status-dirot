@@ -197,7 +197,8 @@ function todayView(){
   h+=chipsHtml();
   const evs=events.filter(e=>{const x=parseDate(e.date);return x&&x.getTime()===d.getTime()&&(!e.proj||ps.some(p=>p.id===e.proj))});
   h+=evs.map(e=>`<div class="evt"><span class="dd">${esc(e.tag||'📅')}</span><span>${esc(e.text)}</span></div>`).join('');
-  if(!ts.length)h+=`<div class="empty">${tasks.length?'אין משימות משובצות ליום זה.':'עדיין לא הועלה לו"ז לשבוע הזה.'}${!tasks.length&&ws===weekOf(new Date())?'<p><button class="btn sec sm" data-a="nextw">לשבוע הבא ←</button></p>':''}</div>`;
+  const nd=tasks.length&&!ts.length?[0,1,2,3,4,5].find(i=>i!==sel&&dayTasks(i,ps).length):undefined;
+  if(!ts.length)h+=`<div class="empty">${tasks.length?'אין משימות משובצות ליום זה.'+(nd!==undefined?` <button class="btn sec sm" data-day="${nd}">ליום ${DN[nd]} (${dayTasks(nd,ps).length} משימות)</button>`:ps.length<projs.length?' <button class="btn sec sm" data-fp="all">הצגת כל הפרויקטים</button>':''):'עדיין לא הועלה לו"ז לשבוע הזה.'}${!tasks.length&&ws===weekOf(new Date())?'<p><button class="btn sec sm" data-a="nextw">לשבוע הבא ←</button></p>':''}</div>`;
   ps.forEach(p=>{const pt=ts.filter(t=>t.proj===p.id);if(!pt.length)return;const pc=pColor(p.id);
     h+=`<div class="gh"><i style="background:${pc}"></i>${esc(p.name)} <span>(${pt.length})</span></div>`;
     h+=pt.map(t=>taskCard(t,pc)).join('')});
@@ -252,7 +253,8 @@ function adminView(){
   h+=`<div class="card"><h3 style="margin-top:0">משתמשים ותפקידים</h3>${members.map(m=>`<div class="urow"><span class="em"><span dir="ltr">${esc(m.id)}</span>${m.name?` · ${esc(m.name)}`:''}</span><span class="role">${esc(ROLES[m.role]||m.role)}</span><span class="meta" style="margin:0">${(m.projects||[]).length?m.projects.map(pName).map(esc).join(', '):'כל הפרויקטים'}</span><button class="x" data-eu="${esc(m.id)}" aria-label="עריכה">✎</button></div>`).join('')||'<p class="meta">אין עדיין משתמשים.</p>'}<p><button class="btn sec" data-a="adduser">+ הוספת משתמש</button></p></div>`;
   h+=`<div class="card"><h3 style="margin-top:0">פרויקטים</h3>${projs.map(p=>`<div class="urow"><i style="width:14px;height:14px;border-radius:50%;background:${pColor(p.id)}"></i><span class="em">${esc(p.name)}</span><button class="x" data-ep="${esc(p.id)}" aria-label="עריכה">✎</button></div>`).join('')}<p><button class="btn sec" data-a="addproj">+ פרויקט</button></p></div>`;
   h+=`<div class="card"><h3 style="margin-top:0">העלאת לו"ז לשבוע ${ddmm(dayDate(0))}</h3><p class="meta" style="font-size:15px">קובץ JSON של לו"ז (גיבוי מקובץ הלו"ז השבועי, או קובץ שהכנתי לך). משימות קיימות של השבוע נשמרות, אלא אם מסמנים החלפה.</p>
-  <input class="in" type="file" id="impF" accept=".json,application/json"><label class="cks" style="margin-top:8px"><label><input type="checkbox" id="impR"> להחליף את כל משימות השבוע</label></label><p><button class="btn" data-a="import">ייבוא</button>${seedAvail?` <button class="btn sec" data-a="seed">טעינת הלו"ז המוכן לשבוע הזה</button>`:''}</p></div>`;
+  <input class="in" type="file" id="impF" accept=".json,application/json"><label class="f" for="impW">לאיזה שבוע (יום ראשון) — אם הקובץ לא מציין</label><input class="in" type="date" id="impW" value="${esc(ws)}"><label class="cks" style="margin-top:8px"><label><input type="checkbox" id="impR"> להחליף את כל משימות השבוע</label></label><p><button class="btn" data-a="import">ייבוא</button>${seedAvail?` <button class="btn sec" data-a="seed">טעינת הלו"ז המוכן לשבוע הזה</button>`:''}</p></div>`;
+  h+=`<div class="card"><h3 style="margin-top:0">העברת לו"ז לשבוע אחר</h3><p class="meta" style="font-size:15px">אם לו"ז נטען לשבוע הלא נכון — מעבירים את כל ${tasks.length} המשימות של שבוע ${ddmm(dayDate(0))} לשבוע אחר.</p><div class="row"><input class="in" type="date" id="mvW"><button class="btn sec" data-a="movew">העברה</button></div></div>`;
   h+=`<div class="card"><h3 style="margin-top:0">תצוגה לפי תפקיד</h3><p class="meta" style="font-size:15px">לראות את האפליקציה כמו שמשתמש אחר רואה אותה.</p><div class="cks">${Object.keys(ROLES).filter(r=>r!=='viewer').map(r=>`<label><input type="radio" name="md" data-md="${r}" ${eff()===r?'checked':''}> ${ROLES[r]}</label>`).join('')}</div></div>`;
   h+=`<div class="card"><h3 style="margin-top:0">התראות</h3><p class="meta" style="font-size:15px">${CFG.vapidKey?'התראות פעילות: כל בוקר ב-06:00 (א׳–ו׳) נשלח לכל משתמש שהפעיל 🔔 סיכום משימות היום בפרויקטים שלו.':'עדיין לא הוגדר מפתח התראות (vapidKey) — ראה הוראות בקובץ README.'}</p></div>`;
   return h;
@@ -303,9 +305,15 @@ async function writeCk(tid,patch){
 }
 
 /* ---------- import ---------- */
+function jsonWeek(j){
+  if(j.weekStart&&/^\d{4}-\d{2}-\d{2}$/.test(j.weekStart))return j.weekStart;
+  const m=String(j.range||j.subtitle||'').match(/(\d{1,2})\s*[–-]\s*\d{1,2}\.(\d{1,2})\.(\d{2,4})/);
+  if(m){let y=+m[3];if(y<100)y+=2000;const d=new Date(y,+m[2]-1,+m[1]);if(d.getDay()===0)return iso(d);return weekOf(d)}
+  return null;
+}
 async function importJson(j,replace){
   const{fs,db}=FB;if(!j||!Array.isArray(j.tasks))throw new Error('bad');
-  const week=j.weekStart&&/^\d{4}-\d{2}-\d{2}$/.test(j.weekStart)?j.weekStart:ws;
+  const week=jsonWeek(j)||ws;
   const map={};
   for(const p of (j.projects||[])){let ex=projs.find(x=>x.name.trim()===String(p.name).trim());if(!ex){const r=await fs.addDoc(fs.collection(db,'loz_projects'),{name:String(p.name),color:PC[(projs.length+Object.keys(map).length)%PC.length],order:projs.length+Object.keys(map).length});map[p.id]=r.id}else map[p.id]=ex.id}
   const b=[];
@@ -341,11 +349,13 @@ document.addEventListener('click',async e=>{
   const a=b.dataset.a;
   if(a==='google')return googleIn();if(a==='link')return sendLink();if(a==='finish')return finishLink($('lEm').value);
   if(a==='out'){FB.au.signOut(FB.auth);return}
+  if(a==='movew'){const w=$('mvW').value;if(!w||pd(w).getDay()!==0){toast('בחר תאריך של יום ראשון');return}if(w===ws||!tasks.length)return;if(!confirm('להעביר '+tasks.length+' משימות לשבוע '+ddmm(pd(w))+'?'))return;
+    try{const{fs,db}=FB;const wb=fs.writeBatch(db);tasks.forEach(t=>wb.update(fs.doc(db,'loz_tasks',t.id),{week:w}));events.filter(e=>e.week===ws).forEach(e=>wb.update(fs.doc(db,'loz_events',e.id),{week:w}));await wb.commit();ws=w;sel=null;subWeek();toast('הועבר')}catch(x){fail(x)}return}
   if(a==='nextw'){$('wNext').click();return}
   if(a==='adduser')return userDlg('');if(a==='addproj')return projDlg('');if(a==='addev')return evDlg();
   if(a==='copy'){try{await navigator.clipboard.writeText(location.origin+location.pathname);toast('הקישור הועתק')}catch(x){toast('לא ניתן להעתיק')}return}
   if(a==='seed'){if(!seedAvail)return;b.disabled=true;try{const n=await importJson(seedAvail,false);seedAvail=null;toast(n+' משימות נטענו');setView('today')}catch(x){fail(x);b.disabled=false}return}
-  if(a==='import'){const f=$('impF').files[0];if(!f){toast('בחר קובץ');return}b.disabled=true;try{const j=JSON.parse(await f.text());const n=await importJson(j,$('impR').checked);toast(n+' משימות נטענו');setView('week')}catch(x){toast('הקובץ לא תקין או שאין הרשאה');b.disabled=false}return}
+  if(a==='import'){const f=$('impF').files[0];if(!f){toast('בחר קובץ');return}b.disabled=true;try{const j=JSON.parse(await f.text());if(!jsonWeek(j)){const w=$('impW').value;if(!w||pd(w).getDay()!==0){toast('בחר תאריך של יום ראשון');b.disabled=false;return}j.weekStart=w}const n=await importJson(j,$('impR').checked);toast(n+' משימות נטענו לשבוע '+ddmm(pd(ws)));setView('week')}catch(x){toast('הקובץ לא תקין או שאין הרשאה');b.disabled=false}return}
 });
 $('wPrev').onclick=()=>{ws=iso(add(pd(ws),-7));sel=null;subWeek()};
 $('wNext').onclick=()=>{ws=iso(add(pd(ws),7));sel=null;subWeek()};
@@ -376,9 +386,13 @@ async function enablePush(){
 
 /* ---------- firebase ---------- */
 function stop(a){a.forEach(u=>{try{u()}catch(e){}});a.length=0}
+let autoJumped=false;
+async function peekNext(){try{const nx=iso(add(pd(ws),7));const{fs,db}=FB;const q=await fs.getDocs(fs.query(fs.collection(db,'loz_tasks'),fs.where('week','==',nx)));let has=q.docs.length>0;
+  if(!has&&baseRole()==='admin'){const r=await fetch('seed/'+nx+'.json',{cache:'no-store'});has=r.ok}
+  if(has&&!tasks.length){ws=nx;sel=null;subWeek();toast('מוצג לו"ז השבוע הבא')}}catch(e){}}
 function subWeek(){
   stop(wkSubs);tasks=[];checks={};loaded=false;render();if(!FB||!baseRole())return;const{fs,db}=FB;
-  wkSubs.push(fs.onSnapshot(fs.query(fs.collection(db,'loz_tasks'),fs.where('week','==',ws)),s=>{tasks=s.docs.map(d=>({id:d.id,...d.data()}));loaded=true;err='';render()},x=>{loaded=true;err='בעיה בטעינת הלו"ז — ייתכן שכללי האבטחה לא עודכנו.';console.warn(x);render()}));
+  wkSubs.push(fs.onSnapshot(fs.query(fs.collection(db,'loz_tasks'),fs.where('week','==',ws)),s=>{tasks=s.docs.map(d=>({id:d.id,...d.data()}));loaded=true;err='';if(!autoJumped){autoJumped=true;if(!tasks.length&&ws===weekOf(new Date()))peekNext()}render()},x=>{loaded=true;err=x&&x.code==='permission-denied'?(baseRole()==='admin'?'אין הרשאת קריאה — צריך להדביק את כללי האבטחה (firestore-loz.rules) ב-Firebase ← Firestore ← Rules וללחוץ Publish.':'אין הרשאת קריאה — פנה למנהל.'):'בעיה בטעינת הלו"ז — בדוק חיבור.';console.warn(x);render()}));
   wkSubs.push(fs.onSnapshot(fs.query(fs.collection(db,'loz_checks'),fs.where('week','==',ws)),s=>{const n={};s.docs.forEach(d=>n[d.id]=d.data());checks=n;render()},x=>console.warn(x)));
   checkSeed();
 }

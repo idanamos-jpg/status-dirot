@@ -1,0 +1,53 @@
+    // ===== לו"ז אתר (loz) — להדביק בתוך: match /databases/{database}/documents { ... } =====
+    // לא למחוק את הכללים הקיימים של סטטוס דירות — רק להוסיף את הבלוק הזה לפני הסוגר האחרון של documents.
+    function lozSigned() { return request.auth != null && request.auth.token.email != null && request.auth.token.email_verified == true; }
+    function lozEmail() { return request.auth.token.email.lower(); }
+    function lozMemPath() { return /databases/$(database)/documents/loz_members/$(lozEmail()); }
+    function lozSuper() { return lozSigned() && lozEmail() in ['idanamos@gmail.com']; }
+    function lozMember() { return lozSuper() || (lozSigned() && exists(lozMemPath())); }
+    function lozRole() { return get(lozMemPath()).data.role; }
+    function lozAdmin() { return lozSuper() || (lozMember() && lozRole() == 'admin'); }
+    function lozInProj(p) { return get(lozMemPath()).data.projects.size() == 0 || p in get(lozMemPath()).data.projects; }
+    function lozPm(p) { return lozMember() && lozRole() == 'pm' && lozInProj(p); }
+    function lozCtl() { return lozMember() && lozRole() == 'controller'; }
+
+    match /loz_members/{email} {
+      allow read: if lozAdmin() || (lozSigned() && email == lozEmail());
+      allow write: if lozAdmin();
+    }
+    match /loz_requests/{email} {
+      allow read, delete: if lozAdmin();
+      allow create, update: if lozSigned() && email == lozEmail();
+    }
+    match /loz_projects/{pid} {
+      allow read: if lozMember();
+      allow write: if lozAdmin();
+    }
+    match /loz_tasks/{id} {
+      allow read: if lozMember();
+      allow create: if lozAdmin() || lozPm(request.resource.data.proj);
+      allow update: if lozAdmin() || (lozPm(resource.data.proj) && lozPm(request.resource.data.proj));
+      allow delete: if lozAdmin() || lozPm(resource.data.proj);
+    }
+    match /loz_events/{id} {
+      allow read: if lozMember();
+      allow create: if lozAdmin() || lozPm(request.resource.data.proj);
+      allow update, delete: if lozAdmin() || lozPm(resource.data.proj);
+    }
+    match /loz_checks/{id} {
+      allow read: if lozMember();
+      allow create: if lozAdmin()
+        || (lozPm(request.resource.data.proj) && !('v' in request.resource.data) && request.resource.data.by == lozEmail())
+        || (lozCtl() && !('s' in request.resource.data) && request.resource.data.vby == lozEmail());
+      allow update: if request.resource.data.proj == resource.data.proj && (lozAdmin()
+        || (lozPm(resource.data.proj) && request.resource.data.by == lozEmail()
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['s', 'note', 'by', 'at']))
+        || (lozCtl() && request.resource.data.vby == lozEmail()
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['v', 'vnote', 'vby', 'vat'])));
+      allow delete: if lozAdmin();
+    }
+    match /loz_tokens/{id} {
+      allow read, delete: if lozAdmin() || (lozSigned() && resource.data.email == lozEmail());
+      allow create, update: if lozMember() && request.resource.data.email == lozEmail();
+    }
+    // ===== סוף לו"ז אתר =====

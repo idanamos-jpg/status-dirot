@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1e2226">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="לו&quot;ז אתר">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<title>לו"ז אתר — אקוסיטי</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<style>
+:root{--bg:#f3f4f6;--card:#fff;--ink:#16202b;--mute:#5b6876;--line:#e2e7ec;--top:#1e2226;--acc:#f2640f;--accs:#fff1e7;--ok:#0f8a4b;--oks:#e4f6ec;--warn:#b45309;--warns:#fef3c7;--red:#c62828;--reds:#fdecec;--blue:#1d4ed8;--blues:#eaf0ff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Heebo,Arial,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.top{position:sticky;top:0;z-index:20;background:var(--top);color:#fff;padding:calc(env(safe-area-inset-top) + 8px) 14px 0}
+.tr{display:flex;align-items:center;gap:10px;max-width:980px;margin:0 auto}
+.tr h1{margin:0;font-size:19px;font-weight:800;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr h1 small{color:#f8a46b;font-weight:500;font-size:13px;margin-inline-start:6px}
+.ib{background:#2c3238;border:0;color:#fff;border-radius:10px;min-width:40px;min-height:40px;font-size:17px}
+.wk{display:flex;align-items:center;justify-content:center;gap:8px;max-width:980px;margin:6px auto 0;font-size:14px;color:#cfd6dd}
+.wk b{color:#fff;font-size:15px}
+.tabs{display:flex;max-width:980px;margin:4px auto 0;overflow-x:auto}
+.tab{flex:1;border:0;background:none;color:#9aa5b1;font-weight:700;padding:10px 8px;min-height:44px;border-bottom:3px solid transparent;white-space:nowrap}
+.tab[aria-selected=true]{color:#fff;border-bottom-color:var(--acc)}
+main{max-width:980px;margin:0 auto;padding:14px 14px calc(env(safe-area-inset-bottom) + 40px)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.note{border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:15px}
+.n-acc{background:var(--accs);border:1px solid #f8b98f}.n-info{background:#fff;border:1px solid var(--line);color:var(--mute)}.n-err{background:var(--reds);color:var(--red)}
+.btn{border:0;background:var(--acc);color:#fff;font-weight:800;border-radius:12px;padding:11px 18px;min-height:46px}
+.btn.sec{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.sm{padding:6px 12px;min-height:38px;font-size:14px}
+.btn:disabled{opacity:.5}
+.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:2px 0 12px}
+.hero .d{color:var(--acc);font-weight:800;font-size:18px}
+.hero h2{margin:0;font-size:clamp(32px,8vw,46px);line-height:1.05;font-weight:800}
+.stats{display:flex;gap:6px;flex-wrap:wrap}
+.st{background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px 11px;font-size:14px;font-weight:700;white-space:nowrap}
+.st.ok{color:var(--ok)}.st.pa{color:var(--warn)}.st.no{color:var(--red)}.st.wa{color:var(--mute)}
+.strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.dy{border:1px solid var(--line);background:#fff;border-radius:12px;padding:6px 2px;text-align:center;min-height:58px}
+.dy b{display:block;font-size:16px}.dy small{display:block;color:var(--mute);font-size:12px;line-height:1.3}
+.dy[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}.dy[aria-pressed=true] small{color:#fff}
+.dy.now{box-shadow:inset 0 -4px 0 var(--top)}
+.chips{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px;padding-bottom:2px}
+.chip{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;min-height:40px;font-weight:700;font-size:14px}
+.chip[aria-pressed=true]{background:var(--top);color:#fff;border-color:var(--top)}
+.gh{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px;margin:16px 0 8px}
+.gh i{width:12px;height:12px;border-radius:50%}
+.gh span{color:var(--mute);font-weight:500;font-size:14px}
+.task{background:#fff;border:1px solid var(--line);border-inline-start:6px solid var(--pc);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.task .tx{font-size:16px}
+.ver{background:var(--warns);color:var(--warn);border-radius:4px;padding:0 5px;font-size:13px;font-weight:700;white-space:nowrap}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.sb{border:1px solid var(--line);background:#f8fafb;border-radius:10px;padding:5px 10px;min-height:40px;font-weight:700;font-size:14px}
+.sb.on.done{background:var(--oks);border-color:var(--ok);color:var(--ok)}
+.sb.on.partial{background:var(--warns);border-color:var(--warn);color:var(--warn)}
+.sb.on.not{background:var(--reds);border-color:var(--red);color:var(--red)}
+.sb.on.ok{background:var(--oks);border-color:var(--ok);color:var(--ok)}
+.sb.on.issue{background:var(--reds);border-color:var(--red);color:var(--red)}
+.lbl{font-size:13px;color:var(--mute);font-weight:700;margin-inline-end:2px}
+.meta{font-size:13px;color:var(--mute);margin-top:4px}
+.meta b{color:var(--ink)}
+.evt{display:flex;gap:10px;align-items:baseline;padding:10px 12px;border-radius:12px;margin-bottom:8px;background:var(--reds);border-inline-start:6px solid var(--red)}
+.evt .dd{font-weight:800;color:var(--red);white-space:nowrap}
+.evt .sn{font-size:13px;font-weight:700;color:var(--red);white-space:nowrap;margin-inline-start:auto}
+.op{padding:10px 12px;border-radius:12px;margin-bottom:8px;background:var(--blues);border-inline-start:6px solid var(--blue)}
+.empty{color:var(--mute);padding:20px;text-align:center;border:1px dashed #cbd3db;border-radius:12px;background:#fff}
+h3{margin:18px 0 8px;font-size:18px}
+.grid{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{background:#f8fafb;padding:8px 4px;border-bottom:1px solid var(--line);font-weight:700}
+td{border-bottom:1px solid var(--line);padding:6px 4px;vertical-align:middle}
+td.c{width:38px;text-align:center;font-weight:800;font-size:15px}
+td.c.on{background:#f0f9f3}
+td.c.ed{cursor:pointer}
+tr.g td{font-weight:800;padding-top:12px;border-bottom:2px solid var(--pc);color:var(--pc)}
+.x{border:0;background:none;color:var(--mute);min-width:36px;min-height:36px}
+label.f{display:block;font-weight:700;margin:10px 0 4px;font-size:14px}
+.in{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff;font-size:16px;min-height:44px}
+textarea.in{min-height:90px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}.row>*{flex:1 1 150px}
+.cks{display:flex;gap:6px;flex-wrap:wrap}.cks label{display:flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;min-height:42px;background:#fff;font-size:14px}
+.urow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}
+.urow .em{flex:1 1 200px;font-weight:700;overflow-wrap:anywhere}
+.role{font-size:12px;font-weight:800;border-radius:999px;padding:2px 9px;background:var(--accs);color:var(--acc)}
+.login{max-width:420px;margin:8vh auto;text-align:center}
+.login img{width:84px;height:84px;border-radius:20px}
+.login h2{font-size:28px;margin:12px 0 4px}
+.toast{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 18px);left:50%;transform:translateX(-50%);background:var(--top);color:#fff;padding:10px 18px;border-radius:12px;z-index:50;font-weight:700;max-width:90vw}
+dialog{border:0;border-radius:16px;padding:16px;width:min(460px,92vw)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+@media(max-width:420px){.tab{padding:10px 4px;font-size:14px}}
+</style>
+</head>
+<body>
+<header class="top" id="top" hidden>
+  <div class="tr"><h1 id="ttl">לו"ז אתר<small id="roleLbl"></small></h1>
+    <button class="ib" id="bellBtn" title="התראות" aria-label="התראות">🔔</button>
+    <button class="ib" id="menuBtn" title="תפריט" aria-label="תפריט">☰</button></div>
+  <div class="wk"><button class="ib" id="wPrev" aria-label="שבוע קודם">›</button><span>שבוע <b id="wLbl"></b></span><button class="ib" id="wNext" aria-label="שבוע הבא">‹</button></div>
+  <nav class="tabs" id="tabs">
+    <button class="tab" data-v="today">היום</button><button class="tab" data-v="week">שבוע</button><button class="tab" data-v="dl">דד-ליינים</button><button class="tab" data-v="admin" id="admTab" hidden>ניהול</button>
+  </nav>
+</header>
+<main id="app"><div class="empty">טוען…</div></main>
+<dialog id="dlg"></dialog>
+<div id="toast" class="toast" hidden></div>
+<script type="module">
+const CFG=self.APP_CONFIG||{};
+const FBV='10.12.2',FBB=`https://www.gstatic.com/firebasejs/${FBV}/`;
+const DN=['ראשון','שני','שלישי','רביעי','חמישי','שישי'],DS=['א׳','ב׳','ג׳','ד׳','ה׳','ו׳'];
+const PC=['#0a5cff','#00a05a','#e6261f','#d97706','#7c3aed','#0891b2','#be185d','#4d7c0f'];
+const ROLES={admin:'מנהל',pm:'מנהל פרויקט',controller:'בקר לו"ז',viewer:'צפייה'};
+const PMS={done:'✓ בוצע',partial:'½ חלקי',not:'✕ לא בוצע'};
+const CTS={ok:'✓ תקין',issue:'⚠ לא תקין'};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=s=>esc(s).replace(/\(?לאימות\)?/g,'<span class="ver">לאימות</span>');
+const lsG=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsS=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const pd=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d)};
+const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const ddmm=d=>String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0');
+const today0=()=>{const t=new Date();t.setHours(0,0,0,0);return t};
+function weekOf(d){d=new Date(d);d.setHours(0,0,0,0);if(d.getDay()===6)return iso(add(d,1));return iso(add(d,-d.getDay()))}
+function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,2600)}
+
+let FB=null,me=null,mem=null,authReady=false,loginMsg='',linkPending=false;
+let projs=[],tasks=[],checks={},events=[],members=[],reqs=[],seedAvail=null;
+let ws=weekOf(new Date()),sel=null,view='today',mode=lsG('loz-mode')||'',fp=lsG('loz-fp')||'mine',err='',loaded=false;
+let unsubs=[],wkSubs=[];
+
+const isSuper=()=>!!me&&(CFG.admins||[]).map(x=>x.toLowerCase()).includes(me.email);
+const baseRole=()=>isSuper()?'admin':(mem&&mem.role)||null;
+const eff=()=>baseRole()==='admin'?(mode&&ROLES[mode]?mode:'admin'):baseRole();
+const myProjIds=()=>{const r=eff();if(r==='pm'&&mem&&(mem.projects||[]).length&&baseRole()!=='admin')return mem.projects;return projs.map(p=>p.id)};
+const inMine=pid=>myProjIds().includes(pid);
+const canEdit=pid=>eff()==='admin'||(eff()==='pm'&&inMine(pid));
+const canReport=pid=>eff()==='admin'||(eff()==='pm'&&inMine(pid));
+const canVerify=()=>eff()==='admin'||eff()==='controller';
+const pColor=pid=>{const p=projs.find(x=>x.id===pid);if(p&&p.color)return p.color;const i=projs.findIndex(x=>x.id===pid);return PC[(i<0?0:i)%PC.length]};
+const pName=pid=>(projs.find(x=>x.id===pid)||{}).name||'כללי';
+const dayDate=i=>add(pd(ws),i);
+const ckId=(tid,i)=>ws+'_'+tid+'_'+i;
+function visProjs(){const ids=fp==='all'?projs.map(p=>p.id):fp==='mine'?myProjIds():[fp];return projs.filter(p=>ids.includes(p.id)).sort((a,b)=>(a.order||0)-(b.order||0))}
+function parseDate(s){if(!s)return null;if(/^\d{4}-\d{2}-\d{2}$/.test(s))return pd(s);const m=String(s).match(/(\d{1,2})\.(\d{1,2})(?:\.(\d{2,4}))?/);if(!m)return null;let y=m[3]?+m[3]:pd(ws).getFullYear();if(y<100)y+=2000;return new Date(y,+m[2]-1,+m[1])}
+
+/* ---------- render ---------- */
+function setView(v){view=v;if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);render()}
+function render(){
+  const A=$('app');
+  if(!authReady){A.innerHTML='<div class="empty">טוען…</div>';return}
+  if(!me){$('top').hidden=true;A.innerHTML=loginView();return}
+  if(!baseRole()){$('top').hidden=true;A.innerHTML=pendingView();return}
+  $('top').hidden=false;$('admTab').hidden=baseRole()!=='admin';
+  $('roleLbl').textContent=ROLES[eff()]+(baseRole()==='admin'&&eff()!=='admin'?' (תצוגה)':'');
+  document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===view));
+  $('wLbl').textContent=ddmm(dayDate(0))+'–'+ddmm(dayDate(5))+'.'+String(dayDate(5).getFullYear()).slice(2);
+  $('bellBtn').textContent=typeof Notification!=='undefined'&&Notification.permission==='granted'&&lsG('loz-tok')?'🔔':'🔕';
+  let h='';if(err)h+=`<div class="note n-err">${esc(err)}</div>`;
+  if(view==='today')h+=todayView();else if(view==='week')h+=weekView();else if(view==='dl')h+=dlView();else if(view==='admin'&&baseRole()==='admin')h+=adminView();else h+=todayView();
+  A.innerHTML=h;
+}
+function loginView(){
+  if(linkPending)return `<div class="login card"><img src="icon-192.png" alt=""><h2>השלמת כניסה</h2><p>הקלד את המייל שאליו נשלח הקישור</p><input class="in" id="lEm" type="email" dir="ltr" value="${esc(lsG('loz-em')||'')}"><p><button class="btn" data-a="finish">כניסה</button></p></div>`;
+  return `<div class="login"><img src="icon-192.png" alt=""><h2>לו"ז אתר</h2><p style="color:var(--mute)">מה אמור לקרות היום באתר — לפי פרויקט</p>
+  <div class="card" style="text-align:start"><button class="btn" style="width:100%" data-a="google">כניסה עם Google</button>
+  <label class="f" for="lEm">או קישור כניסה למייל</label><input class="in" id="lEm" type="email" dir="ltr" placeholder="name@example.com" value="${esc(lsG('loz-em')||'')}">
+  <p style="margin:10px 0 0"><button class="btn sec" style="width:100%" data-a="link">שליחת קישור כניסה</button></p>
+  ${loginMsg?`<p class="note n-acc" style="margin:12px 0 0">${esc(loginMsg)}</p>`:''}</div>
+  <p style="color:var(--mute);font-size:14px">להתקנה: אנדרואיד — תפריט ⋮ ← "התקנת אפליקציה". אייפון (Safari) — שיתוף ← "הוספה למסך הבית".</p></div>`;
+}
+function pendingView(){return `<div class="login card"><img src="icon-192.png" alt=""><h2>ממתין לאישור</h2><p>נכנסת בתור <b dir="ltr">${esc(me.email)}</b>.<br>הבקשה שלך נשלחה למנהל. אחרי שיאשר ויגדיר את התפקיד שלך — הלו"ז יופיע כאן.</p><button class="btn sec" data-a="out">החלפת משתמש</button></div>`}
+
+function chipsHtml(){
+  const ps=[...projs].sort((a,b)=>(a.order||0)-(b.order||0));
+  const showMine=eff()==='pm'&&baseRole()!=='admin'&&(mem.projects||[]).length;
+  return `<div class="chips">${showMine?`<button class="chip" data-fp="mine" aria-pressed="${fp==='mine'}">הפרויקטים שלי</button>`:''}<button class="chip" data-fp="all" aria-pressed="${fp==='all'||(fp==='mine'&&!showMine)}">הכול</button>${ps.map(p=>`<button class="chip" data-fp="${esc(p.id)}" aria-pressed="${fp===p.id}">${esc(p.name)}</button>`).join('')}</div>`;
+}
+function dayTasks(i,ps){return ps.flatMap(p=>tasks.filter(t=>t.proj===p.id&&t.days&&t.days[i]).sort((a,b)=>(a.order||0)-(b.order||0)))}
+function todayView(){
+  if(!loaded)return '<div class="empty">טוען את הלו"ז…</div>';
+  const t0=today0(),ti=Math.round((t0-pd(ws))/864e5);const isNow=ti>=0&&ti<6;
+  if(sel===null)sel=isNow?ti:0;
+  const ps=visProjs(),ts=dayTasks(sel,ps),d=dayDate(sel);
+  const c={done:0,partial:0,not:0,wa:0,ver:0};ts.forEach(t=>{const k=checks[ckId(t.id,sel)]||{};if(k.s&&c[k.s]!=null)c[k.s]++;else c.wa++;if(k.v)c.ver++});
+  let h='';
+  if(!tasks.length&&baseRole()==='admin'&&seedAvail)h+=`<div class="note n-acc"><b>נמצא לו"ז מוכן לשבוע הזה</b> (${esc(seedAvail.title||'')}). <button class="btn sm" data-a="seed">טעינה לאפליקציה</button></div>`;
+  h+=`<div class="hero"><div><div class="d">${ti===sel&&isNow?'היום · ':''}${ddmm(d)}</div><h2>יום ${DN[sel]}</h2></div><div class="stats"><span class="st">${ts.length} משימות</span>${c.done?`<span class="st ok">${c.done} בוצעו</span>`:''}${c.partial?`<span class="st pa">${c.partial} חלקי</span>`:''}${c.not?`<span class="st no">${c.not} לא בוצעו</span>`:''}${c.wa&&sel<=ti?`<span class="st wa">${c.wa} ללא דיווח</span>`:''}${canVerify()&&ts.length?`<span class="st">${c.ver}/${ts.length} אומתו</span>`:''}</div></div>`;
+  h+=`<div class="strip">${DS.map((s,i)=>`<button class="dy${isNow&&i===ti?' now':''}" data-day="${i}" aria-pressed="${i===sel}"><b>${s}</b><small>${ddmm(dayDate(i))}</small><small>${dayTasks(i,ps).length} משימות</small></button>`).join('')}</div>`;
+  h+=chipsHtml();
+  const evs=events.filter(e=>{const x=parseDate(e.date);return x&&x.getTime()===d.getTime()&&(!e.proj||ps.some(p=>p.id===e.proj))});
+  h+=evs.map(e=>`<div class="evt"><span class="dd">${esc(e.tag||'📅')}</span><span>${esc(e.text)}</span></div>`).join('');
+  if(!ts.length)h+=`<div class="empty">${tasks.length?'אין משימות משובצות ליום זה.':'עדיין לא הועלה לו"ז לשבוע הזה.'}${!tasks.length&&ws===weekOf(new Date())?'<p><button class="btn sec sm" data-a="nextw">לשבוע הבא ←</button></p>':''}</div>`;
+  ps.forEach(p=>{const pt=ts.filter(t=>t.proj===p.id);if(!pt.length)return;const pc=pColor(p.id);
+    h+=`<div class="gh"><i style="background:${pc}"></i>${esc(p.name)} <span>(${pt.length})</span></div>`;
+    h+=pt.map(t=>taskCard(t,pc)).join('')});
+  if(sel<5){const n=dayTasks(sel+1,ps).length;h+=`<div class="note n-info">מחר, יום ${DN[sel+1]}: ${n} משימות · <a href="#" data-day="${sel+1}">לצפייה</a></div>`}
+  return h;
+}
+function taskCard(t,pc){
+  const k=checks[ckId(t.id,sel)]||{};
+  let a='';
+  if(canReport(t.proj))a+=`<span class="lbl">דיווח:</span>`+Object.keys(PMS).map(s=>`<button class="sb${k.s===s?' on '+s:''}" data-rep="${esc(t.id)}" data-s="${s}">${PMS[s]}</button>`).join('');
+  else if(k.s)a+=`<span class="sb on ${k.s}">${PMS[k.s]}</span>`;
+  if(canVerify())a+=`<span class="lbl" style="margin-inline-start:8px">אימות:</span>`+Object.keys(CTS).map(s=>`<button class="sb${k.v===s?' on '+s:''}" data-ver="${esc(t.id)}" data-s="${s}">${CTS[s]}</button>`).join('');
+  else if(k.v)a+=`<span class="sb on ${k.v}">בקר: ${CTS[k.v]}</span>`;
+  if(canReport(t.proj)||canVerify())a+=`<button class="sb" data-nt="${esc(t.id)}">✎ הערה</button>`;
+  const tm=x=>x?new Date(x).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'}):'';
+  let meta='';
+  if(k.s)meta+=`<div class="meta">דווח ע"י <b>${esc(nm(k.by))}</b> ${tm(k.at)}${k.note?' · '+esc(k.note):''}</div>`;
+  else if(k.note)meta+=`<div class="meta">${esc(k.note)}</div>`;
+  if(k.v)meta+=`<div class="meta">אומת ע"י <b>${esc(nm(k.vby))}</b> ${tm(k.vat)}${k.vnote?' · '+esc(k.vnote):''}</div>`;
+  return `<div class="task" style="--pc:${pc}"><div class="tx">${fmt(t.text)}</div>${meta}${a?`<div class="acts">${a}</div>`:''}</div>`;
+}
+function nm(em){const m=members.find(x=>x.id===em);if(m&&m.name)return m.name;if(me&&em===me.email)return 'אני';return String(em||'').split('@')[0]}
+function weekView(){
+  if(!loaded)return '<div class="empty">טוען…</div>';
+  const ps=visProjs();let h=chipsHtml();
+  h+=`<div class="grid"><table><thead><tr><th style="text-align:start;padding-inline-start:10px">משימה</th>${DS.map((s,i)=>`<th>${s}<br><small style="font-weight:500">${ddmm(dayDate(i))}</small></th>`).join('')}<th></th></tr></thead><tbody>`;
+  ps.forEach(p=>{const pc=pColor(p.id),pt=tasks.filter(t=>t.proj===p.id).sort((a,b)=>(a.order||0)-(b.order||0)),ed=canEdit(p.id);
+    h+=`<tr class="g" style="--pc:${pc}"><td colspan="8" style="padding-inline-start:10px">${esc(p.name)}</td></tr>`;
+    pt.forEach(t=>{h+=`<tr><td style="padding-inline-start:10px">${fmt(t.text)}</td>${(t.days||[]).slice(0,6).map((v,i)=>{const k=checks[ckId(t.id,i)]||{};const sym=!v?'':k.s==='done'?'<span style="color:var(--ok)">✓</span>':k.s==='partial'?'<span style="color:var(--warn)">½</span>':k.s==='not'?'<span style="color:var(--red)">✕</span>':'<span style="color:var(--acc)">●</span>';return `<td class="c${v?' on':''}${ed?' ed':''}" ${ed?`data-tg="${esc(t.id)}" data-i="${i}"`:''}>${sym}</td>`}).join('')}<td>${ed?`<button class="x" data-et="${esc(t.id)}" aria-label="עריכה">✎</button>`:''}</td></tr>`});
+    if(ed)h+=`<tr><td colspan="8" style="padding-inline-start:10px"><button class="btn sec sm" data-addt="${esc(p.id)}">+ משימה ל${esc(p.name)}</button></td></tr>`});
+  h+='</tbody></table></div><p class="meta">● מתוכנן · ✓ בוצע · ½ חלקי · ✕ לא בוצע'+(ps.some(p=>canEdit(p.id))?' · לחיצה על משבצת משנה את השיבוץ':'')+'</p>';
+  const un=tasks.filter(t=>ps.some(p=>p.id===t.proj)&&!(t.days||[]).some(Boolean));
+  if(un.length)h+=`<h3>ללא יום משובץ</h3>`+un.map(t=>`<div class="op">${esc(pName(t.proj))}: ${fmt(t.text)}</div>`).join('');
+  return h;
+}
+function dlView(){
+  const t0=today0(),ps=visProjs();
+  const evs=events.filter(e=>e.kind!=='open'&&(!e.proj||ps.some(p=>p.id===e.proj))).map(e=>({...e,_d:parseDate(e.date)})).filter(e=>!e._d||e._d>=add(t0,-7)).sort((a,b)=>(a._d||0)-(b._d||0));
+  const ops=events.filter(e=>e.kind==='open'&&e.week===ws&&(!e.proj||ps.some(p=>p.id===e.proj)));
+  const ed=eff()==='admin'||eff()==='pm';
+  let h=chipsHtml()+'<h3 style="margin-top:0">דד-ליינים ואירועים</h3>';
+  h+=evs.length?evs.map(e=>{const n=e._d?Math.round((e._d-t0)/864e5):null;const s=n===null?'':n<0?'עבר':n===0?'היום':n===1?'מחר':`בעוד ${n} ימים`;
+    return `<div class="evt"><span class="dd">${esc(e.tag||'📅')} ${e._d?ddmm(e._d):''}</span><span>${e.proj?`<b>${esc(pName(e.proj))}:</b> `:''}${esc(e.text)}</span><span class="sn">${s}</span>${canEdit(e.proj)||eff()==='admin'?`<button class="x" data-dev="${esc(e.id)}" aria-label="מחיקה">✕</button>`:''}</div>`}).join(''):'<div class="empty">אין דד-ליינים קרובים.</div>';
+  h+='<h3>משימות פתוחות / החלטות</h3>'+(ops.length?ops.map(o=>`<div class="op">${o.proj?`<b>${esc(pName(o.proj))}:</b> `:''}${fmt(o.text)}${canEdit(o.proj)||eff()==='admin'?` <button class="x" data-dev="${esc(o.id)}" aria-label="מחיקה">✕</button>`:''}</div>`).join(''):'<div class="empty">אין.</div>');
+  if(ed)h+=`<p><button class="btn sec" data-a="addev">+ דד-ליין / אירוע / משימה פתוחה</button></p>`;
+  return h;
+}
+function adminView(){
+  const url=location.origin+location.pathname;
+  let h=`<div class="card"><h3 style="margin-top:0">שיתוף האפליקציה</h3><p class="meta" style="font-size:15px">שלח את הקישור לצוות. כל אחד נכנס עם המייל שלו — ואתה מאשר ומגדיר תפקיד.</p><div class="row"><input class="in" readonly dir="ltr" value="${esc(url)}"><button class="btn sm" data-a="copy">העתקה</button><a class="btn sm sec" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('לו"ז אתר — אפליקציה להתקנה בטלפון:\n'+url+'\nאנדרואיד: תפריט ⋮ ← התקנת אפליקציה. אייפון: שיתוף ← הוספה למסך הבית.')}">וואטסאפ</a></div></div>`;
+  if(reqs.length)h+=`<div class="card"><h3 style="margin-top:0">ממתינים לאישור (${reqs.length})</h3>${reqs.map(r=>`<div class="urow"><span class="em" dir="ltr">${esc(r.id)}</span><span>${esc(r.name||'')}</span><button class="btn sm" data-appr="${esc(r.id)}">אישור והגדרה</button><button class="x" data-rej="${esc(r.id)}" aria-label="דחייה">✕</button></div>`).join('')}</div>`;
+  h+=`<div class="card"><h3 style="margin-top:0">משתמשים ותפקידים</h3>${members.map(m=>`<div class="urow"><span class="em"><span dir="ltr">${esc(m.id)}</span>${m.name?` · ${esc(m.name)}`:''}</span><span class="role">${esc(ROLES[m.role]||m.role)}</span><span class="meta" style="margin:0">${(m.projects||[]).length?m.projects.map(pName).map(esc).join(', '):'כל הפרויקטים'}</span><button class="x" data-eu="${esc(m.id)}" aria-label="עריכה">✎</button></div>`).join('')||'<p class="meta">אין עדיין משתמשים.</p>'}<p><button class="btn sec" data-a="adduser">+ הוספת משתמש</button></p></div>`;
+  h+=`<div class="card"><h3 style="margin-top:0">פרויקטים</h3>${projs.map(p=>`<div class="urow"><i style="width:14px;height:14px;border-radius:50%;background:${pColor(p.id)}"></i><span class="em">${esc(p.name)}</span><button class="x" data-ep="${esc(p.id)}" aria-label="עריכה">✎</button></div>`).join('')}<p><button class="btn sec" data-a="addproj">+ פרויקט</button></p></div>`;
+  h+=`<div class="card"><h3 style="margin-top:0">העלאת לו"ז לשבוע ${ddmm(dayDate(0))}</h3><p class="meta" style="font-size:15px">קובץ JSON של לו"ז (גיבוי מקובץ הלו"ז השבועי, או קובץ שהכנתי לך). משימות קיימות של השבוע נשמרות, אלא אם מסמנים החלפה.</p>
+  <input class="in" type="file" id="impF" accept=".json,application/json"><label class="cks" style="margin-top:8px"><label><input type="checkbox" id="impR"> להחליף את כל משימות השבוע</label></label><p><button class="btn" data-a="import">ייבוא</button>${seedAvail?` <button class="btn sec" data-a="seed">טעינת הלו"ז המוכן לשבוע הזה</button>`:''}</p></div>`;
+  h+=`<div class="card"><h3 style="margin-top:0">תצוגה לפי תפקיד</h3><p class="meta" style="font-size:15px">לראות את האפליקציה כמו שמשתמש אחר רואה אותה.</p><div class="cks">${Object.keys(ROLES).filter(r=>r!=='viewer').map(r=>`<label><input type="radio" name="md" data-md="${r}" ${eff()===r?'checked':''}> ${ROLES[r]}</label>`).join('')}</div></div>`;
+  h+=`<div class="card"><h3 style="margin-top:0">התראות</h3><p class="meta" style="font-size:15px">${CFG.vapidKey?'התראות פעילות: כל בוקר ב-06:00 (א׳–ו׳) נשלח לכל משתמש שהפעיל 🔔 סיכום משימות היום בפרויקטים שלו.':'עדיין לא הוגדר מפתח התראות (vapidKey) — ראה הוראות בקובץ README.'}</p></div>`;
+  return h;
+}
+
+/* ---------- dialogs ---------- */
+function dlg(html,onOk){const d=$('dlg');d.innerHTML=html+`<div class="row" style="margin-top:14px"><button class="btn" id="dOk">שמירה</button><button class="btn sec" id="dNo">ביטול</button></div>`;d.showModal();$('dNo').onclick=()=>d.close();$('dOk').onclick=async()=>{const r=await onOk();if(r!==false)d.close()}}
+function projOpts(sel,allowAll){const ids=eff()==='admin'?projs.map(p=>p.id):myProjIds();return (allowAll?'<option value="">כללי</option>':'')+projs.filter(p=>ids.includes(p.id)).map(p=>`<option value="${esc(p.id)}"${p.id===sel?' selected':''}>${esc(p.name)}</option>`).join('')}
+function taskDlg(t,pid){
+  t=t||{text:'',days:[0,0,0,0,0,0],proj:pid};
+  dlg(`<h3 style="margin-top:0">${t.id?'עריכת משימה':'משימה חדשה'}</h3><label class="f">פרויקט</label><select class="in" id="tP">${projOpts(t.proj)}</select><label class="f">תיאור</label><textarea class="in" id="tT">${esc(t.text)}</textarea><label class="f">ימים</label><div class="cks">${DS.map((s,i)=>`<label><input type="checkbox" data-td="${i}" ${t.days[i]?'checked':''}> ${s} ${ddmm(dayDate(i))}</label>`).join('')}</div>${t.id?`<p><button class="btn sec sm" id="tDel" style="color:var(--red)">מחיקת המשימה</button></p>`:''}`,
+  async()=>{const text=$('tT').value.trim();if(!text){toast('חסר תיאור');return false}
+    const data={week:ws,proj:$('tP').value,text,days:DS.map((_,i)=>document.querySelector(`[data-td="${i}"]`).checked),order:t.order??Date.now(),by:me.email,at:Date.now()};
+    try{if(t.id)await FB.fs.setDoc(FB.fs.doc(FB.db,'loz_tasks',t.id),data);else await FB.fs.addDoc(FB.fs.collection(FB.db,'loz_tasks'),data);toast('נשמר')}catch(e){fail(e);return false}});
+  if(t.id)$('tDel').onclick=async()=>{if(!confirm('למחוק את המשימה?'))return;try{await FB.fs.deleteDoc(FB.fs.doc(FB.db,'loz_tasks',t.id));$('dlg').close();toast('נמחק')}catch(e){fail(e)}};
+}
+function userDlg(id){
+  const m=members.find(x=>x.id===id)||{id:id||'',role:'pm',projects:[],name:(reqs.find(r=>r.id===id)||{}).name||''};
+  dlg(`<h3 style="margin-top:0">${members.some(x=>x.id===id)?'עריכת משתמש':'הוספת משתמש'}</h3><label class="f">מייל</label><input class="in" id="uE" dir="ltr" type="email" value="${esc(m.id)}" ${members.some(x=>x.id===id)?'readonly':''}><label class="f">שם</label><input class="in" id="uN" value="${esc(m.name||'')}"><label class="f">תפקיד</label><select class="in" id="uR">${Object.keys(ROLES).map(r=>`<option value="${r}"${m.role===r?' selected':''}>${ROLES[r]}</option>`).join('')}</select><label class="f">פרויקטים (בלי סימון = כולם)</label><div class="cks">${projs.map(p=>`<label><input type="checkbox" data-up="${esc(p.id)}" ${(m.projects||[]).includes(p.id)?'checked':''}> ${esc(p.name)}</label>`).join('')}</div>${members.some(x=>x.id===id)?`<p><button class="btn sec sm" id="uDel" style="color:var(--red)">הסרת המשתמש</button></p>`:''}`,
+  async()=>{const em=$('uE').value.trim().toLowerCase();if(!/^\S+@\S+\.\S+$/.test(em)){toast('מייל לא תקין');return false}
+    try{await FB.fs.setDoc(FB.fs.doc(FB.db,'loz_members',em),{role:$('uR').value,name:$('uN').value.trim(),projects:projs.filter(p=>document.querySelector(`[data-up="${p.id}"]`).checked).map(p=>p.id),by:me.email,at:Date.now()});
+      if(reqs.some(r=>r.id===em))await FB.fs.deleteDoc(FB.fs.doc(FB.db,'loz_requests',em));toast('נשמר')}catch(e){fail(e);return false}});
+  const del=$('uDel');if(del)del.onclick=async()=>{if(!confirm('להסיר את המשתמש?'))return;try{await FB.fs.deleteDoc(FB.fs.doc(FB.db,'loz_members',id));$('dlg').close()}catch(e){fail(e)}};
+}
+function projDlg(id){
+  const p=projs.find(x=>x.id===id)||{name:'',color:PC[projs.length%PC.length]};
+  dlg(`<h3 style="margin-top:0">${id?'עריכת פרויקט':'פרויקט חדש'}</h3><label class="f">שם</label><input class="in" id="pN" value="${esc(p.name)}"><label class="f">צבע</label><input class="in" id="pC" type="color" value="${esc(p.color||pColor(id))}">`,
+  async()=>{const name=$('pN').value.trim();if(!name)return false;try{const data={name,color:$('pC').value,order:p.order??projs.length};if(id)await FB.fs.setDoc(FB.fs.doc(FB.db,'loz_projects',id),data);else await FB.fs.addDoc(FB.fs.collection(FB.db,'loz_projects'),data)}catch(e){fail(e);return false}});
+}
+function evDlg(){
+  dlg(`<h3 style="margin-top:0">הוספה</h3><label class="f">סוג</label><select class="in" id="eK"><option value="deadline">דד-ליין</option><option value="event">אירוע</option><option value="open">משימה פתוחה / החלטה</option></select><label class="f">פרויקט</label><select class="in" id="eP">${projOpts('',eff()==='admin')}</select><label class="f">תאריך (לא נדרש למשימה פתוחה)</label><input class="in" id="eD" type="date"><label class="f">תג</label><select class="in" id="eG"><option>🔴</option><option>⚠️</option><option selected>📅</option><option>🕛</option></select><label class="f">תיאור</label><input class="in" id="eT">`,
+  async()=>{const text=$('eT').value.trim(),kind=$('eK').value,date=$('eD').value;if(!text||(kind!=='open'&&!date)){toast('חסר תיאור או תאריך');return false}
+    try{await FB.fs.addDoc(FB.fs.collection(FB.db,'loz_events'),{kind,proj:$('eP').value,date:kind==='open'?'':date,tag:$('eG').value,text,week:ws,by:me.email,at:Date.now()})}catch(e){fail(e);return false}});
+}
+function noteDlg(tid){
+  const k=checks[ckId(tid,sel)]||{};
+  const fld=eff()==='controller'?'vnote':'note';
+  dlg(`<h3 style="margin-top:0">הערה ליום ${DN[sel]}</h3><textarea class="in" id="nT">${esc(k[fld]||'')}</textarea>`,async()=>{await writeCk(tid,fld==='vnote'?{vnote:$('nT').value.trim().slice(0,500)}:{note:$('nT').value.trim().slice(0,500)})});
+}
+function fail(e){console.warn(e);toast(e&&e.code==='permission-denied'?'אין לך הרשאה לפעולה הזו':'הפעולה נכשלה — בדוק חיבור')}
+async function writeCk(tid,patch){
+  const t=tasks.find(x=>x.id===tid);if(!t)return;const id=ckId(tid,sel);
+  const base={week:ws,tid,day:sel,proj:t.proj};
+  if('s' in patch||'note' in patch)Object.assign(patch,{by:me.email,at:Date.now()});
+  if('v' in patch||'vnote' in patch)Object.assign(patch,{vby:me.email,vat:Date.now()});
+  const ex=checks[id];
+  try{await FB.fs.setDoc(FB.fs.doc(FB.db,'loz_checks',id),ex?patch:{...base,...patch},{merge:true})}catch(e){fail(e)}
+}
+
+/* ---------- import ---------- */
+async function importJson(j,replace){
+  const{fs,db}=FB;if(!j||!Array.isArray(j.tasks))throw new Error('bad');
+  const week=j.weekStart&&/^\d{4}-\d{2}-\d{2}$/.test(j.weekStart)?j.weekStart:ws;
+  const map={};
+  for(const p of (j.projects||[])){let ex=projs.find(x=>x.name.trim()===String(p.name).trim());if(!ex){const r=await fs.addDoc(fs.collection(db,'loz_projects'),{name:String(p.name),color:PC[(projs.length+Object.keys(map).length)%PC.length],order:projs.length+Object.keys(map).length});map[p.id]=r.id}else map[p.id]=ex.id}
+  const b=[];
+  if(replace){const old=await fs.getDocs(fs.query(fs.collection(db,'loz_tasks'),fs.where('week','==',week)));old.docs.forEach(d=>b.push(['del',d.ref]))}
+  j.tasks.forEach((t,i)=>{b.push(['set',fs.doc(fs.collection(db,'loz_tasks')),{week,proj:map[t.proj]||t.proj,text:String(t.text),days:DS.map((_,k)=>!!(t.days||[])[k]),order:i,by:me.email,at:Date.now()}])});
+  (j.events||[]).forEach(e=>{const d=parseDate(e.date);b.push(['set',fs.doc(fs.collection(db,'loz_events')),{kind:e.kind==='event'?'event':'deadline',proj:map[e.proj]||'',date:d?iso(d):'',tag:String(e.tag||'📅'),text:String(e.text),week,by:me.email,at:Date.now()}])});
+  (j.open||[]).forEach(o=>{b.push(['set',fs.doc(fs.collection(db,'loz_events')),{kind:'open',proj:map[o.proj]||'',date:'',tag:'',text:String(o.text??o),week,by:me.email,at:Date.now()}])});
+  for(let i=0;i<b.length;i+=400){const wb=fs.writeBatch(db);b.slice(i,i+400).forEach(([op,ref,data])=>op==='del'?wb.delete(ref):wb.set(ref,data));await wb.commit()}
+  if(week!==ws){ws=week;subWeek()}
+  return j.tasks.length;
+}
+async function checkSeed(){seedAvail=null;try{const r=await fetch('seed/'+ws+'.json',{cache:'no-store'});if(r.ok){seedAvail=await r.json();render()}}catch(e){}}
+
+/* ---------- events ---------- */
+document.addEventListener('click',async e=>{
+  const g=s=>e.target.closest(s);let b;
+  if(b=g('.tab')){setView(b.dataset.v);return}
+  if(b=g('[data-day]')){e.preventDefault();sel=+b.dataset.day;render();return}
+  if(b=g('[data-fp]')){fp=b.dataset.fp;lsS('loz-fp',fp);render();return}
+  if(b=g('[data-rep]')){const k=checks[ckId(b.dataset.rep,sel)]||{};await writeCk(b.dataset.rep,{s:k.s===b.dataset.s?'':b.dataset.s});return}
+  if(b=g('[data-ver]')){const k=checks[ckId(b.dataset.ver,sel)]||{};await writeCk(b.dataset.ver,{v:k.v===b.dataset.s?'':b.dataset.s});return}
+  if(b=g('[data-nt]')){noteDlg(b.dataset.nt);return}
+  if(b=g('[data-tg]')){const t=tasks.find(x=>x.id===b.dataset.tg);const d=[...t.days];d[+b.dataset.i]=!d[+b.dataset.i];try{await FB.fs.updateDoc(FB.fs.doc(FB.db,'loz_tasks',t.id),{days:d,by:me.email,at:Date.now()})}catch(x){fail(x)}return}
+  if(b=g('[data-et]')){taskDlg(tasks.find(x=>x.id===b.dataset.et));return}
+  if(b=g('[data-addt]')){taskDlg(null,b.dataset.addt);return}
+  if(b=g('[data-dev]')){if(!confirm('למחוק?'))return;try{await FB.fs.deleteDoc(FB.fs.doc(FB.db,'loz_events',b.dataset.dev))}catch(x){fail(x)}return}
+  if(b=g('[data-eu]')){userDlg(b.dataset.eu);return}
+  if(b=g('[data-appr]')){userDlg(b.dataset.appr);return}
+  if(b=g('[data-rej]')){try{await FB.fs.deleteDoc(FB.fs.doc(FB.db,'loz_requests',b.dataset.rej))}catch(x){fail(x)}return}
+  if(b=g('[data-ep]')){projDlg(b.dataset.ep);return}
+  if(b=g('[data-md]')){mode=b.dataset.md==='admin'?'':b.dataset.md;lsS('loz-mode',mode);fp=eff()==='pm'?'mine':'all';render();return}
+  if(!(b=g('[data-a]')))return;
+  const a=b.dataset.a;
+  if(a==='google')return googleIn();if(a==='link')return sendLink();if(a==='finish')return finishLink($('lEm').value);
+  if(a==='out'){FB.au.signOut(FB.auth);return}
+  if(a==='nextw'){$('wNext').click();return}
+  if(a==='adduser')return userDlg('');if(a==='addproj')return projDlg('');if(a==='addev')return evDlg();
+  if(a==='copy'){try{await navigator.clipboard.writeText(location.origin+location.pathname);toast('הקישור הועתק')}catch(x){toast('לא ניתן להעתיק')}return}
+  if(a==='seed'){if(!seedAvail)return;b.disabled=true;try{const n=await importJson(seedAvail,false);seedAvail=null;toast(n+' משימות נטענו');setView('today')}catch(x){fail(x);b.disabled=false}return}
+  if(a==='import'){const f=$('impF').files[0];if(!f){toast('בחר קובץ');return}b.disabled=true;try{const j=JSON.parse(await f.text());const n=await importJson(j,$('impR').checked);toast(n+' משימות נטענו');setView('week')}catch(x){toast('הקובץ לא תקין או שאין הרשאה');b.disabled=false}return}
+});
+$('wPrev').onclick=()=>{ws=iso(add(pd(ws),-7));sel=null;subWeek()};
+$('wNext').onclick=()=>{ws=iso(add(pd(ws),7));sel=null;subWeek()};
+$('menuBtn').onclick=()=>{const d=$('dlg');d.innerHTML=`<h3 style="margin-top:0">${esc(me.name||me.email)}</h3><p class="meta" dir="ltr" style="text-align:right">${esc(me.email)}</p><p>תפקיד: <b>${esc(ROLES[baseRole()])}</b>${mem&&(mem.projects||[]).length?' · '+mem.projects.map(pName).map(esc).join(', '):''}</p><div class="row"><button class="btn sec" id="mT">חזרה להיום</button><button class="btn sec" id="mO">יציאה</button><button class="btn sec" id="mC">סגירה</button></div>`;d.showModal();$('mC').onclick=()=>d.close();$('mO').onclick=()=>{d.close();FB.au.signOut(FB.auth)};$('mT').onclick=()=>{d.close();ws=weekOf(new Date());sel=null;subWeek();setView('today')}};
+$('bellBtn').onclick=enablePush;
+addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(['today','week','dl','admin'].includes(v)&&v!==view)setView(v)});
+
+/* ---------- push ---------- */
+async function enablePush(){
+  const d=$('dlg');
+  const ios=/iphone|ipad/i.test(navigator.userAgent),standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  const show=html=>{d.innerHTML=html+'<p><button class="btn sec" id="pC">סגירה</button></p>';d.showModal();$('pC').onclick=()=>d.close()};
+  if(!CFG.vapidKey)return show('<h3 style="margin-top:0">התראות</h3><p>ההתראות עוד לא הופעלו ע"י המנהל. בינתיים — פתח את האפליקציה כל בוקר לראות את משימות היום.</p>');
+  if(ios&&!standalone)return show('<h3 style="margin-top:0">התראות באייפון</h3><p>באייפון התראות עובדות רק אחרי התקנה: ב-Safari לחץ על כפתור השיתוף ← <b>הוספה למסך הבית</b>, פתח את האפליקציה מהאייקון, ולחץ שוב על 🔔.</p>');
+  if(!('Notification' in window)||!('serviceWorker' in navigator))return show('<h3 style="margin-top:0">התראות</h3><p>הדפדפן הזה לא תומך בהתראות. נסה מ-Chrome (אנדרואיד) או מהאפליקציה המותקנת (אייפון).</p>');
+  try{
+    const ms=await import(FBB+'firebase-messaging.js');if(!(await ms.isSupported()))return show('<p>הדפדפן לא תומך בהתראות.</p>');
+    const perm=await Notification.requestPermission();if(perm!=='granted')return show('<h3 style="margin-top:0">התראות חסומות</h3><p>יש לאשר התראות לאתר בהגדרות הדפדפן/הטלפון ולנסות שוב.</p>');
+    const reg=await navigator.serviceWorker.ready;
+    const tok=await ms.getToken(ms.getMessaging(FB.app),{vapidKey:CFG.vapidKey,serviceWorkerRegistration:reg});
+    if(!tok)throw new Error('no token');
+    await FB.fs.setDoc(FB.fs.doc(FB.db,'loz_tokens',tok.slice(-60).replace(/[^A-Za-z0-9_-]/g,'_')),{email:me.email,token:tok,at:Date.now(),ua:navigator.userAgent.slice(0,120)});
+    lsS('loz-tok',tok);render();
+    ms.onMessage(ms.getMessaging(FB.app),p=>{const n=p.notification||{};toast((n.title||'')+' — '+(n.body||''))});
+    show('<h3 style="margin-top:0">🔔 התראות הופעלו</h3><p>כל בוקר ב-06:00 (א׳–ו׳) תקבל סיכום של משימות היום בפרויקטים שלך.</p>');
+  }catch(x){console.warn(x);show('<p>לא הצלחתי להפעיל התראות במכשיר הזה ('+esc(x.code||x.message||'')+').</p>')}
+}
+
+/* ---------- firebase ---------- */
+function stop(a){a.forEach(u=>{try{u()}catch(e){}});a.length=0}
+function subWeek(){
+  stop(wkSubs);tasks=[];checks={};loaded=false;render();if(!FB||!baseRole())return;const{fs,db}=FB;
+  wkSubs.push(fs.onSnapshot(fs.query(fs.collection(db,'loz_tasks'),fs.where('week','==',ws)),s=>{tasks=s.docs.map(d=>({id:d.id,...d.data()}));loaded=true;err='';render()},x=>{loaded=true;err='בעיה בטעינת הלו"ז — ייתכן שכללי האבטחה לא עודכנו.';console.warn(x);render()}));
+  wkSubs.push(fs.onSnapshot(fs.query(fs.collection(db,'loz_checks'),fs.where('week','==',ws)),s=>{const n={};s.docs.forEach(d=>n[d.id]=d.data());checks=n;render()},x=>console.warn(x)));
+  checkSeed();
+}
+function subAll(){
+  stop(unsubs);const{fs,db}=FB;
+  unsubs.push(fs.onSnapshot(fs.collection(db,'loz_projects'),s=>{projs=s.docs.map(d=>({id:d.id,...d.data()}));render()},x=>console.warn(x)));
+  unsubs.push(fs.onSnapshot(fs.collection(db,'loz_events'),s=>{events=s.docs.map(d=>({id:d.id,...d.data()}));render()},x=>console.warn(x)));
+  if(baseRole()==='admin'){
+    unsubs.push(fs.onSnapshot(fs.collection(db,'loz_members'),s=>{members=s.docs.map(d=>({id:d.id,...d.data()}));render()},x=>console.warn(x)));
+    unsubs.push(fs.onSnapshot(fs.collection(db,'loz_requests'),s=>{reqs=s.docs.map(d=>({id:d.id,...d.data()})).filter(r=>!members.some(m=>m.id===r.id));render()},x=>console.warn(x)));
+  }
+  subWeek();
+}
+let memSub=null;
+function onUser(u){
+  stop(unsubs);stop(wkSubs);if(memSub){memSub();memSub=null}
+  projs=[];tasks=[];checks={};events=[];members=[];reqs=[];mem=null;authReady=true;
+  me=u&&u.emailVerified?{email:(u.email||'').toLowerCase(),name:u.displayName||''}:null;
+  if(u&&!u.emailVerified)loginMsg='המייל לא אומת — היכנס עם Google או עם קישור למייל';
+  if(!me){render();return}
+  linkPending=false;loginMsg='';
+  if(fp==='mine'&&!lsG('loz-fp'))fp='mine';
+  const{fs,db}=FB;
+  if(isSuper()){subAll();render();return}
+  let first=true;
+  memSub=fs.onSnapshot(fs.doc(db,'loz_members',me.email),d=>{
+    const prev=mem&&mem.role;mem=d.exists()?d.data():null;
+    if(!mem){fs.setDoc(fs.doc(db,'loz_requests',me.email),{name:me.name||'',at:Date.now()}).catch(x=>console.warn(x));stop(unsubs);stop(wkSubs)}
+    else if(first||prev!==mem.role){if(mem.role!=='pm'&&fp==='mine')fp='all';subAll()}
+    first=false;render();
+  },x=>{console.warn(x);err='אין חיבור לנתונים';render()});
+}
+async function googleIn(){const{au,auth}=FB;const p=new au.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
+  try{await au.signInWithPopup(auth,p)}catch(e){if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')await au.signInWithRedirect(auth,p);else if(e.code!=='auth/popup-closed-by-user'&&e.code!=='auth/cancelled-popup-request'){loginMsg='הכניסה נכשלה ('+(e.code||'')+')';render()}}}
+async function sendLink(){const em=$('lEm').value.trim().toLowerCase();if(!/^\S+@\S+\.\S+$/.test(em)){toast('כתובת מייל לא תקינה');return}
+  try{await FB.au.sendSignInLinkToEmail(FB.auth,em,{url:location.origin+location.pathname,handleCodeInApp:true});lsS('loz-em',em);loginMsg=`נשלח קישור כניסה ל-${em}. פתח את המייל באותו מכשיר ולחץ על הקישור (בדוק גם בספאם).`}catch(e){loginMsg='שליחת הקישור נכשלה ('+(e.code||'')+')'}render()}
+async function finishLink(em){em=String(em||'').trim().toLowerCase();if(!em)return;
+  try{await FB.au.signInWithEmailLink(FB.auth,em,location.href);lsS('loz-em',em);linkPending=false;history.replaceState(null,'',location.pathname+'#today')}catch(e){loginMsg='הקישור לא תקף — שלח קישור חדש';linkPending=false;history.replaceState(null,'',location.pathname);render()}}
+async function start(){
+  try{
+    const[a,au,fs]=await Promise.all([import(FBB+'firebase-app.js'),import(FBB+'firebase-auth.js'),import(FBB+'firebase-firestore.js')]);
+    const app=a.initializeApp(CFG.firebase,'loz');let db;
+    try{db=fs.initializeFirestore(app,{localCache:fs.persistentLocalCache({tabManager:fs.persistentMultipleTabManager()})})}catch(e){db=fs.getFirestore(app)}
+    const auth=au.getAuth(app);au.useDeviceLanguage(auth);FB={app,au,fs,db,auth};
+    au.getRedirectResult(auth).catch(e=>{loginMsg='הכניסה נכשלה: '+(e.code||'');render()});
+    if(au.isSignInWithEmailLink(auth,location.href)){const em=lsG('loz-em');if(em)await finishLink(em);else linkPending=true}
+    au.onAuthStateChanged(auth,onUser);
+  }catch(e){authReady=true;err='לא ניתן לטעון — בדוק חיבור לאינטרנט ורענן.';$('app').innerHTML=`<div class="note n-err">${esc(err)}</div>`}
+}
+const h0=location.hash.slice(1);if(['today','week','dl','admin'].includes(h0))view=h0;
+render();start();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&me){const w=weekOf(new Date());if(sel!==null&&w===ws){const ti=Math.round((today0()-pd(ws))/864e5);if(ti>=0&&ti<6&&view==='today'){sel=ti;render()}}}});
+</script>
+</body>
+</html>

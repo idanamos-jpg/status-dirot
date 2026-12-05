@@ -22,7 +22,6 @@ jobs:
       - id: auth
         uses: google-github-actions/auth@v2
         with:
-          token_format: access_token
           workload_identity_provider: projects/789051480366/locations/global/workloadIdentityPools/github/providers/github
           service_account: firebase-adminsdk-fbsvc@status-dirot.iam.gserviceaccount.com
       - uses: actions/setup-node@v4
@@ -33,12 +32,11 @@ jobs:
         if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         run: node import.mjs
         working-directory: loz/tools
-        env: { FIREBASE_SA: '${{ secrets.FIREBASE_SA }}', GCP_TOKEN: '${{ steps.auth.outputs.access_token }}' }
+        env: { FIREBASE_SA: '${{ secrets.FIREBASE_SA }}' }
       - name: Morning notification
         if: github.event_name == 'schedule' || inputs.force
         run: node notify.mjs
         working-directory: loz/tools
         env:
           FIREBASE_SA: '${{ secrets.FIREBASE_SA }}'
-          GCP_TOKEN: '${{ steps.auth.outputs.access_token }}'
           FORCE: "${{ inputs.force && '1' || '0' }}"

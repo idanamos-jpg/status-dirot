@@ -1,8 +1,6 @@
 // טעינת קבצי seed/*.json ל-Firestore (רק לשבוע שעדיין אין בו משימות). רץ מ-GitHub Actions אחרי push.
 import { readdirSync, readFileSync } from 'node:fs';
-import { init } from './common.mjs';
-const admin = init();
-const db = admin.firestore();
+import { db } from './common.mjs';
 const PC = ['#0a5cff', '#00a05a', '#e6261f', '#d97706', '#7c3aed', '#0891b2'];
 const dir = new URL('../seed/', import.meta.url);
 const files = readdirSync(dir).filter(f => /^\d{4}-\d{2}-\d{2}\.json$/.test(f));

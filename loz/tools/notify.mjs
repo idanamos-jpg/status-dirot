@@ -1,13 +1,12 @@
 // התראת בוקר: משימות היום לכל משתמש שהפעיל התראות. רץ מ-GitHub Actions.
-import { init, ilNow } from './common.mjs';
+import { ilNow } from './common.mjs';
 const APP_URL = 'https://idanamos-jpg.github.io/status-dirot/loz/#today';
 const ADMINS = ['idanamos@gmail.com'];
 const DN = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי'];
 const now = ilNow();
 if (process.env.FORCE !== '1' && (now.hour !== 6 || now.dow === 6)) { console.log('Not 06:00 on a work day in Israel — skip', now); process.exit(0); }
 if (now.dow === 6) { console.log('Saturday'); process.exit(0); }
-const admin = init();
-const db = admin.firestore();
+const { db, sendFcm } = await import('./common.mjs');
 const [tasksS, projS, memS, tokS, evS] = await Promise.all([
   db.collection('loz_tasks').where('week', '==', now.ws).get(),
   db.collection('loz_projects').get(), db.collection('loz_members').get(), db.collection('loz_tokens').get(), db.collection('loz_events').get()]);
@@ -32,13 +31,13 @@ for (const doc of tokS.docs) {
   const first = my.slice(0, 2).map(t => '• ' + String(t.text).slice(0, 60)).join('\n');
   if (first) body += '\n' + first + (my.length > 2 ? `\n…ועוד ${my.length - 2}` : '');
   try {
-    await admin.messaging().send({ token, webpush: {
+    await sendFcm({ token, webpush: {
       notification: { title: `לו"ז יום ${DN[now.dow]} ${now.dd} — ${my.length} משימות`, body, icon: 'https://idanamos-jpg.github.io/status-dirot/loz/icon-192.png', dir: 'rtl', lang: 'he', tag: 'loz-daily' },
       fcmOptions: { link: APP_URL } } });
     sent++;
   } catch (e) {
-    console.log('send failed', email, e.code);
-    if (['messaging/registration-token-not-registered', 'messaging/invalid-argument', 'messaging/invalid-registration-token'].includes(e.code)) { await doc.ref.delete(); bad++; }
+    console.log('send failed', email, e.status, (e.body || '').slice(0, 200));
+    if (e.status === 404 || (e.status === 400 && /registration|INVALID_ARGUMENT/.test(e.body || ''))) { await doc.ref.delete(); bad++; }
   }
 }
 console.log(`week ${now.ws} day ${now.dow}: ${tasks.length} tasks, sent ${sent}, removed ${bad} stale tokens`);

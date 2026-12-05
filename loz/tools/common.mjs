@@ -3,7 +3,11 @@ export function init() {
   // Keyless: GitHub OIDC → Workload Identity Federation (google-github-actions/auth sets ADC). FIREBASE_SA secret still supported as fallback.
   const sa = process.env.FIREBASE_SA;
   if (sa) admin.initializeApp({ credential: admin.credential.cert(JSON.parse(sa)) });
-  else admin.initializeApp({ credential: admin.credential.applicationDefault(), projectId: 'status-dirot' });
+  else {
+    const tok = process.env.GCP_TOKEN;
+    if (!tok) { console.log('No credentials (GCP_TOKEN / FIREBASE_SA) — skipping.'); process.exit(0); }
+    admin.initializeApp({ projectId: 'status-dirot', credential: { getAccessToken: async () => ({ access_token: tok, expires_in: 3000 }) } });
+  }
   return admin;
 }
 // Today's date parts in Israel time

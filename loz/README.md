@@ -24,7 +24,8 @@ Firebase Console ← פרויקט `status-dirot` ← **Firestore Database** ← 
 1. Firebase Console ← ⚙️ **Project settings** ← לשונית **Cloud Messaging** ← בחלק **Web Push certificates** לוחצים **Generate key pair**.
 2. מעתיקים את המפתח (מחרוזת ארוכה) לשדה `vapidKey` בקובץ [`config.js`](config.js), או שולחים אותו ל-Claude כדי שיעדכן.
 
-### 3. שליחה אוטומטית של ההתראות וטעינת לו"ז (GitHub Actions)
+### 3. שליחה אוטומטית (GitHub Actions) — הוגדר ✓ בלי מפתח (Workload Identity, pool `github`)
+החלופה הישנה (לא נדרשת):
 1. Firebase Console ← ⚙️ **Project settings** ← **Service accounts** ← **Generate new private key**. יורד קובץ JSON.
 2. ב-GitHub: ריפו `status-dirot` ← **Settings** ← **Secrets and variables** ← **Actions** ← **New repository secret**.
    בשדה Name כותבים `FIREBASE_SA`, ובשדה Secret מדביקים את **כל** תוכן קובץ ה-JSON.

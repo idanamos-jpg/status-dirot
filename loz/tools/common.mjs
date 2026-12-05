@@ -1,8 +1,9 @@
 import admin from 'firebase-admin';
 export function init() {
+  // Keyless: GitHub OIDC → Workload Identity Federation (google-github-actions/auth sets ADC). FIREBASE_SA secret still supported as fallback.
   const sa = process.env.FIREBASE_SA;
-  if (!sa) { console.log('FIREBASE_SA secret is not set — skipping.'); process.exit(0); }
-  admin.initializeApp({ credential: admin.credential.cert(JSON.parse(sa)) });
+  if (sa) admin.initializeApp({ credential: admin.credential.cert(JSON.parse(sa)) });
+  else admin.initializeApp({ credential: admin.credential.applicationDefault(), projectId: 'status-dirot' });
   return admin;
 }
 // Today's date parts in Israel time

@@ -6,7 +6,7 @@ try {
   firebase.initializeApp(self.APP_CONFIG.firebase);
   firebase.messaging(); // הודעות עם notification מוצגות אוטומטית
 } catch (e) {}
-const C = 'loz-v2';
+const C = 'loz-v3';
 const SHELL = ['./', './index.html', './config.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {

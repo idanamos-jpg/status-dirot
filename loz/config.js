@@ -11,5 +11,5 @@ self.APP_CONFIG = {
   // המנהל הראשי — חייב להופיע גם בכללי האבטחה (firestore-loz.rules)
   admins: ["idanamos@gmail.com"],
   // מפתח Web Push: Firebase ← Project settings ← Cloud Messaging ← Web Push certificates ← Generate key pair
-  vapidKey: ""
+  vapidKey: "BA8ngH6mrrKiGuHA1-qFSjhXpYe2LcIGKYhYK4a5Hgwmn_7f6EC47stxosl8s0WUsRfX2qigKVAXErP3fyHuJNo"
 };

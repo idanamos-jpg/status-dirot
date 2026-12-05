@@ -386,13 +386,13 @@ async function enablePush(){
 
 /* ---------- firebase ---------- */
 function stop(a){a.forEach(u=>{try{u()}catch(e){}});a.length=0}
-let autoJumped=false;
+let autoJumped=false,retries=0,retryT=null;
 async function peekNext(){try{const nx=iso(add(pd(ws),7));const{fs,db}=FB;const q=await fs.getDocs(fs.query(fs.collection(db,'loz_tasks'),fs.where('week','==',nx)));let has=q.docs.length>0;
   if(!has&&baseRole()==='admin'){const r=await fetch('seed/'+nx+'.json',{cache:'no-store'});has=r.ok}
   if(has&&!tasks.length){ws=nx;sel=null;subWeek();toast('מוצג לו"ז השבוע הבא')}}catch(e){}}
 function subWeek(){
-  stop(wkSubs);tasks=[];checks={};loaded=false;render();if(!FB||!baseRole())return;const{fs,db}=FB;
-  wkSubs.push(fs.onSnapshot(fs.query(fs.collection(db,'loz_tasks'),fs.where('week','==',ws)),s=>{tasks=s.docs.map(d=>({id:d.id,...d.data()}));loaded=true;err='';if(!autoJumped){autoJumped=true;if(!tasks.length&&ws===weekOf(new Date()))peekNext()}render()},x=>{loaded=true;err=x&&x.code==='permission-denied'?(baseRole()==='admin'?'אין הרשאת קריאה — צריך להדביק את כללי האבטחה (firestore-loz.rules) ב-Firebase ← Firestore ← Rules וללחוץ Publish.':'אין הרשאת קריאה — פנה למנהל.'):'בעיה בטעינת הלו"ז — בדוק חיבור.';console.warn(x);render()}));
+  stop(wkSubs);clearTimeout(retryT);tasks=[];checks={};loaded=false;err='';render();if(!FB||!baseRole())return;const{fs,db}=FB;
+  wkSubs.push(fs.onSnapshot(fs.query(fs.collection(db,'loz_tasks'),fs.where('week','==',ws)),s=>{tasks=s.docs.map(d=>({id:d.id,...d.data()}));loaded=true;err='';retries=0;if(!autoJumped){autoJumped=true;if(!tasks.length&&ws===weekOf(new Date()))peekNext()}render()},x=>{loaded=true;console.warn(x);if(retries<4){retries++;retryT=setTimeout(async()=>{try{await FB.auth.currentUser?.getIdToken(true)}catch(e){}subWeek()},2500*retries);return}err=x&&x.code==='permission-denied'?(baseRole()==='admin'?'אין הרשאת קריאה — צריך להדביק את כללי האבטחה (firestore-loz.rules) ב-Firebase ← Firestore ← Rules וללחוץ Publish.':'אין הרשאת קריאה — פנה למנהל.'):'בעיה בטעינת הלו"ז — בדוק חיבור.';console.warn(x);render()}));
   wkSubs.push(fs.onSnapshot(fs.query(fs.collection(db,'loz_checks'),fs.where('week','==',ws)),s=>{const n={};s.docs.forEach(d=>n[d.id]=d.data());checks=n;render()},x=>console.warn(x)));
   checkSeed();
 }
